@@ -1,0 +1,49 @@
+{
+  "code_files_sha256": {
+    "scripts/gate2_common.py": "0907A2CA7D88ECA1DB4E945B4D2F7EADDD875D91E88B89B5C574C2C72F441FF4",
+    "scripts/plot_gate2_figures.py": "73E171066FF4C556CAA00F6083DF77A6905B0D583E61DEC7E3B20BDCDC45007F",
+    "scripts/run_gate2_experiments.py": "E8CB903AA46F9EB594DA89E85923F51C340D1A521AB9638720917D793E56A8D5",
+    "src/defi_contagion/parallel.py": "DFDA9DD894861FACB475529BA61B8E9763062B5A079F5DB18ACEA8488D08AB0E",
+    "src/defi_contagion/simulator.py": "450957C60237A70CE1E043BC25C05B9617E5A3B77F2C1CB9DCC1C49FF319D85A",
+    "src/defi_contagion/spe_solver.py": "F4312C7D7409AD72D03C74C27EBA5971909CA2ADB704723621463AFEA508DFDE"
+  },
+  "data_manifest_sha256": "FAB0A30DBED176AB8617891321D70BDDAB88D4F98C3489313F0384D9943FE7F3",
+  "gate1_commit": "c237f5a",
+  "math_spec_sha256": "D5EFED9516BA48953459BD52D0E267D57330F37F290F705369918D0A240B91B2",
+  "parameters": {
+    "M1": {
+      "alpha": 0.25,
+      "b_max": 0.12,
+      "b_min": 0.01,
+      "b_slope": 0.2,
+      "cap_fraction": 0.0025,
+      "name": "M1"
+    },
+    "M2": {
+      "alpha": 0.25,
+      "b_max": 0.08,
+      "b_min": 0.03,
+      "b_slope": 0.1,
+      "cap_fraction": 0.05,
+      "name": "M2"
+    },
+    "M3": {
+      "alpha": 0.4,
+      "b_max": 0.12,
+      "b_min": 0.01,
+      "b_slope": 0.2,
+      "cap_fraction": 0.05,
+      "name": "M3"
+    }
+  },
+  "protocol_sha256": "DFCBAEC5C458F97B96F0C2EB3E12D84E8CF98A25AB93F25961FF86C7B1E2C0AE",
+  "python": "3.12.10",
+  "seed_rule": "first_64_bits_sha256_utf8_gate2-v1|split|family|index",
+  "selected": {
+    "M1": "M1_1",
+    "M2": "M2_3",
+    "M3": "M3_3"
+  },
+  "selection_rule": "minimum J within 1e-12 then lexicographic candidate ID",
+  "status": "frozen_after_dev_before_heldout"
+}

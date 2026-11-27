@@ -1,0 +1,68 @@
+{
+  "kind": "synthetic_toy_only",
+  "position_count": 12,
+  "slots": 2,
+  "base_fee_wei": 20000000000,
+  "bid_tiers_wei": [
+    10000000000,
+    40000000000
+  ],
+  "logical_cores": 8,
+  "cases": [
+    {
+      "scenario_id": 0,
+      "seed": 2026,
+      "horizon": 2,
+      "blocks": 20,
+      "elapsed_seconds": 0.18459670001175255,
+      "seconds_per_block": 0.009229835000587628,
+      "mean_nodes_per_call": 6.95,
+      "degenerate_rate": 0.0,
+      "unsolved_rate": 0.0,
+      "result_sha256": "1d9ef28426b79008699396b2bb71b67a0bc257f09dcf8c246a5fd5e2579ed12d"
+    },
+    {
+      "scenario_id": 0,
+      "seed": 2026,
+      "horizon": 2,
+      "blocks": 120,
+      "elapsed_seconds": 0.3449127999920165,
+      "seconds_per_block": 0.0028742733332668044,
+      "mean_nodes_per_call": 2.825,
+      "degenerate_rate": 0.0,
+      "unsolved_rate": 0.0,
+      "result_sha256": "a514ce68a53cce77a9060de51a183d87ea476f8fd62ad5210c48c404d98c8801"
+    },
+    {
+      "scenario_id": 0,
+      "seed": 2026,
+      "horizon": 3,
+      "blocks": 8,
+      "elapsed_seconds": 0.9245614999963436,
+      "seconds_per_block": 0.11557018749954295,
+      "mean_nodes_per_call": 80.125,
+      "degenerate_rate": 0.0,
+      "unsolved_rate": 0.0,
+      "result_sha256": "404080eda44eedc34d3ccfc4148c72765c55e5a03a5431aa49c63824652c99ee"
+    }
+  ],
+  "parallel": {
+    "scenarios": 8,
+    "blocks_per_scenario": 20,
+    "one_worker_seconds": 2.5677025000040885,
+    "workers": 4,
+    "many_worker_seconds": 1.7363171000033617,
+    "speedup": 1.478821178458196,
+    "bitwise_equal": true,
+    "scenario_sha256": [
+      "ed9ed7f7b1eab903cdc6868f69464f264048296a211f0b1a836f55c354958de5",
+      "13d4f9737a91ae8a5113dd033cf04ca0e4d77bf84663f2a7c16503df19add7ab",
+      "d40f8341464d026c78a23f4287f14897b9bfa8b06a93329ebb6c2b925f741798",
+      "21ed40d13e0e546a968911e54743767dcc4a1e9133bc07ec0294b84eef36ac6b",
+      "69c25952a01191228354a0a8c9b2239d662bf82c99bbe97ea58a1ef64d2eafa7",
+      "d427762736f0bb07dcc0c5492362ede2a6503396e1e2c8e6a059c64bafc8af1b",
+      "2ba88fc7a4dd6cfb5a4b218c36ccdc97effaa8b3858c8e0b04e6f013f23ba28d",
+      "856e2c7d3655f4bfebee73647b2b4dad3ddecfbd86a93bec0afd3ccbcece11f2"
+    ]
+  }
+}

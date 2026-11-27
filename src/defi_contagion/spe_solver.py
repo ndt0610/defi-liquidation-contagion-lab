@@ -7,9 +7,9 @@ payoffs rather than one sampled random seed.
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from itertools import combinations
-from typing import Callable, Generic, TypeVar
+from typing import Callable, Generic, Hashable, TypeVar
 
 import numpy as np
 from scipy.optimize import linprog
@@ -51,6 +51,7 @@ class SolveResult:
 class FiniteGame(Generic[S, A]):
     actions: Callable[[S, int, int], tuple[A, ...]]
     transition: Callable[[S, A, A, int], tuple[Outcome[S], ...]]
+    state_key: Callable[[S], Hashable] | None = None
 
 
 class _Unsolved(Exception):
@@ -119,6 +120,60 @@ def _is_degenerate(a: np.ndarray, b: np.ndarray) -> bool:
     return False
 
 
+def _is_degenerate_small(a: np.ndarray, b: np.ndarray) -> bool:
+    """Closed-form degeneracy test for the at-most-3-by-3 action grid.
+
+    A support of size 1 can be tested directly for tied best responses. With
+    three own actions, the only remaining case is an interior mixture of two
+    opponent actions that makes all three own actions best responding.
+    """
+    def one_side(payoff: np.ndarray) -> bool:
+        m, n = payoff.shape
+        for j in range(n):
+            column = payoff[:, j]
+            if np.count_nonzero(np.abs(column - np.max(column)) <= 1e-12) > 1:
+                return True
+        if m == 3 and n >= 2:
+            for j, k in combinations(range(n), 2):
+                slopes = payoff[:, j] - payoff[:, k]
+                intercepts = payoff[:, k]
+                candidates = [0.5]
+                for x, y in combinations(range(m), 2):
+                    denom = slopes[x] - slopes[y]
+                    if abs(denom) > 1e-14:
+                        candidates.append((intercepts[y] - intercepts[x]) / denom)
+                for weight in candidates:
+                    if 1e-9 < weight < 1 - 1e-9:
+                        values = intercepts + slopes * weight
+                        if np.max(values) - np.min(values) <= 1e-12:
+                            return True
+        return False
+
+    return one_side(a) or one_side(b.T)
+
+
+def _linear_mixture(payoff: np.ndarray, support_self: tuple[int, ...],
+                    support_opponent: tuple[int, ...]) -> np.ndarray | None:
+    """Solve unique nondegenerate equal-support indifference equations."""
+    if len(support_self) != len(support_opponent):
+        return None
+    chosen = list(support_opponent)
+    first = support_self[0]
+    rows = [payoff[i, chosen] - payoff[first, chosen] for i in support_self[1:]]
+    matrix = np.vstack(rows + [np.ones(len(chosen))])
+    rhs = np.zeros(len(chosen))
+    rhs[-1] = 1.0
+    try:
+        solution = np.linalg.solve(matrix, rhs)
+    except np.linalg.LinAlgError:
+        return None
+    if np.min(solution) <= 1e-9:
+        return None
+    mixture = np.zeros(payoff.shape[1])
+    mixture[chosen] = solution
+    return mixture
+
+
 def _regrets(a: np.ndarray, b: np.ndarray, p: np.ndarray, q: np.ndarray) -> tuple[float, float]:
     row_expected = float(p @ a @ q)
     col_expected = float(p @ b @ q)
@@ -133,7 +188,8 @@ def bimatrix_equilibria(a: np.ndarray, b: np.ndarray, epsilon: float = 1e-10) ->
         raise ValueError("finite, equal-shaped nonempty payoff matrices required")
     m, n = a.shape
     candidates: list[tuple[np.ndarray, np.ndarray]] = []
-    degenerate = _is_degenerate(a, b)
+    small = m <= 3 and n <= 3
+    degenerate = _is_degenerate_small(a, b) if small else _is_degenerate(a, b)
 
     def add(p: np.ndarray, q: np.ndarray) -> None:
         if min(p) < -1e-9 or min(q) < -1e-9 or abs(sum(p) - 1) > 1e-8 or abs(sum(q) - 1) > 1e-8:
@@ -155,10 +211,17 @@ def bimatrix_equilibria(a: np.ndarray, b: np.ndarray, epsilon: float = 1e-10) ->
         for col_support in col_subsets:
             if len(row_support) == len(col_support) == 1:
                 continue
-            q = _strict_feasible_mixture(a, row_support, col_support)
+            if small and not degenerate:
+                if len(row_support) != len(col_support):
+                    continue
+                q = _linear_mixture(a, row_support, col_support)
+            else:
+                q = _strict_feasible_mixture(a, row_support, col_support)
             if q is None:
                 continue
-            p = _strict_feasible_mixture(b.T, col_support, row_support)
+            p = (_linear_mixture(b.T, col_support, row_support)
+                 if small and not degenerate else
+                 _strict_feasible_mixture(b.T, col_support, row_support))
             if p is not None:
                 add(p, q)
     return candidates, degenerate
@@ -183,11 +246,13 @@ class FiniteSPESolver(Generic[S, A]):
         self.tie_zero = tie_zero
         self.max_nodes = max_nodes
         self.visited_nodes = 0
+        self._cache: dict[tuple[int, int, Hashable], tuple[tuple[float, float], list[NodeCertificate]]] = {}
 
     def solve(self, initial_state: S, horizon: int) -> SolveResult:
         if horizon < 1:
             raise ValueError("horizon must be positive")
         self.visited_nodes = 0
+        self._cache.clear()
         try:
             value, certificates = self._solve_node(initial_state, horizon, 0, ())
         except _Unsolved as exc:
@@ -197,6 +262,12 @@ class FiniteSPESolver(Generic[S, A]):
     def _solve_node(self, state: S, remaining: int, t: int, history: tuple[int, ...]) -> tuple[tuple[float, float], list[NodeCertificate]]:
         if remaining == 0:
             return (0.0, 0.0), []
+        key = (remaining, t, self.game.state_key(state)) if self.game.state_key is not None else None
+        cached = self._cache.get(key) if key is not None else None
+        if cached is not None:
+            value, relative_certificates = cached
+            return value, [replace(certificate, history=history + certificate.history)
+                           for certificate in relative_certificates]
         self.visited_nodes += 1
         if self.visited_nodes > self.max_nodes:
             raise _Unsolved("finite tree exceeds max_nodes")
@@ -230,4 +301,10 @@ class FiniteSPESolver(Generic[S, A]):
         certificate = NodeCertificate(history, tuple(float(x) for x in p), tuple(float(x) for x in q),
                                       (float(p @ a @ q * self.payoff_scale), float(p @ b @ q * self.payoff_scale)),
                                       regret_0, regret_1, degenerate, len(candidates))
-        return certificate.expected_payoff, [certificate] + descendants
+        certificates = [certificate] + descendants
+        if key is not None:
+            self._cache[key] = (
+                certificate.expected_payoff,
+                [replace(item, history=item.history[len(history):]) for item in certificates],
+            )
+        return certificate.expected_payoff, certificates

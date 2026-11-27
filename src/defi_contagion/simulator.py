@@ -2,9 +2,9 @@
 
 from __future__ import annotations
 
-from copy import deepcopy
 from dataclasses import dataclass
 from math import isclose
+import pickle
 
 import numpy as np
 
@@ -33,6 +33,32 @@ def token_totals(state: SimulationState) -> dict[str, float]:
     for asset, signed_flow in state.external_arb.items():
         result[asset] += signed_flow
     return result
+
+
+def clone_state(state: SimulationState) -> SimulationState:
+    """Copy the known state schema without recursive Python object graph traversal."""
+    return SimulationState(
+        positions={key: type(position)(position.id, position.protocol, position.debt, position.collateral.copy())
+                   for key, position in state.positions.items()},
+        pools={key: type(pool)(pool.asset, pool.x, pool.y, pool.phi) for key, pool in state.pools.items()},
+        liquidators={key: type(liq)(liq.id, liq.stable, liq.eth_wei, liq.operating_cost_usd)
+                     for key, liq in state.liquidators.items()},
+        protocols={key: type(proto)(proto.liquidation_threshold.copy(), proto.bonus, proto.close_factor)
+                   for key, proto in state.protocols.items()},
+        protocol_cash=state.protocol_cash.copy(),
+        protocol_rebate_reserve=state.protocol_rebate_reserve.copy(),
+        external_arb=state.external_arb.copy(),
+        burned_eth_wei=state.burned_eth_wei,
+        block_producer_eth_wei=state.block_producer_eth_wei,
+        cumulative_written_off_debt=state.cumulative_written_off_debt.copy(),
+        oracle=state.oracle.copy(),
+        oracle_last_update=state.oracle_last_update.copy(),
+        post_liq_spot=state.post_liq_spot.copy(),
+        base_fee_wei=state.base_fee_wei,
+        block_index=state.block_index,
+        total_repaid=state.total_repaid,
+        initial_eligible_debt=state.initial_eligible_debt,
+    )
 
 
 def _charge_gas(state: SimulationState, liquidator_id: str, gas_used: int, tip: int) -> None:
@@ -112,11 +138,13 @@ def run_block(
     theta_dev: float = 0.0,
     heartbeat: int = 1,
     order_override: list[str] | None = None,
+    audit: bool = True,
 ) -> BlockResult:
     """Run one block without mutating the input state."""
-    state = deepcopy(initial)
-    before_tokens = token_totals(state)
-    before_debt = {p: sum(position.debt for position in state.positions.values() if position.protocol == p) for p in state.protocols}
+    state = clone_state(initial)
+    before_tokens = token_totals(state) if audit else {}
+    before_debt = ({p: sum(position.debt for position in state.positions.values() if position.protocol == p)
+                    for p in state.protocols} if audit else {})
     before_writeoff = state.cumulative_written_off_debt.copy()
     before_repaid = state.total_repaid
     if config.background_gas < 0 or config.background_gas > config.gas_limit or config.slots < 0:
@@ -163,27 +191,30 @@ def run_block(
         arbitrage(pool, external_prices[asset], config.gamma_arb, state.external_arb)
     state.base_fee_wei = next_base_fee(state.base_fee_wei, gas_used, config.gas_limit)
     state.block_index += 1
-    after_tokens = token_totals(state)
-    token_delta = {asset: after_tokens[asset] - before_tokens[asset] for asset in before_tokens}
-    for asset, error in token_delta.items():
-        if not isclose(error, 0.0, rel_tol=0.0, abs_tol=1e-8 * max(1.0, abs(before_tokens[asset]))):
-            raise AssertionError(f"{asset} inventory drift: {error}")
+    token_delta = {}
+    if audit:
+        after_tokens = token_totals(state)
+        token_delta = {asset: after_tokens[asset] - before_tokens[asset] for asset in before_tokens}
+        for asset, error in token_delta.items():
+            if not isclose(error, 0.0, rel_tol=0.0, abs_tol=1e-8 * max(1.0, abs(before_tokens[asset]))):
+                raise AssertionError(f"{asset} inventory drift: {error}")
     repaid = {p: sum(r.repaid for r in receipts.values() if r.status == "succeeded" and
                      state.positions[normalized_actions[r.liquidator_id].position_id].protocol == p) for p in state.protocols}
     written_off = {p: state.cumulative_written_off_debt[p] - before_writeoff[p] for p in state.protocols}
-    for p in state.protocols:
-        after_debt = sum(position.debt for position in state.positions.values() if position.protocol == p)
-        if not isclose(before_debt[p] - repaid[p] - written_off[p], after_debt, rel_tol=1e-10, abs_tol=1e-8):
-            raise AssertionError(f"{p} debt ledger drift")
-    if not isclose(state.total_repaid - before_repaid, sum(repaid.values()), rel_tol=1e-10, abs_tol=1e-8):
-        raise AssertionError("total repaid drift")
+    if audit:
+        for p in state.protocols:
+            after_debt = sum(position.debt for position in state.positions.values() if position.protocol == p)
+            if not isclose(before_debt[p] - repaid[p] - written_off[p], after_debt, rel_tol=1e-10, abs_tol=1e-8):
+                raise AssertionError(f"{p} debt ledger drift")
+        if not isclose(state.total_repaid - before_repaid, sum(repaid.values()), rel_tol=1e-10, abs_tol=1e-8):
+            raise AssertionError("total repaid drift")
     return BlockResult(state, [receipts[i] for i in sorted(receipts)], gas_used, repaid, written_off, token_delta,
                        eligible_before)
 
 
 def terminal_metrics(state: SimulationState) -> dict[str, object]:
     """Stress-only terminal liquidation on copied pools, ordered globally by HF."""
-    pools = deepcopy(state.pools)
+    pools = {asset: type(pool)(pool.asset, pool.x, pool.y, pool.phi) for asset, pool in state.pools.items()}
     active = [position for position in state.positions.values() if position.debt > 0]
     oracle_deficit = {p: 0.0 for p in state.protocols}
     forced_shortfall = {p: 0.0 for p in state.protocols}
@@ -239,7 +270,7 @@ class RollingHorizonSPEPolicy:
         action_cache: dict[tuple[int, int], tuple[Action, ...]] = {}
 
         def choices(current: SimulationState, player: int, t: int) -> tuple[Action, ...]:
-            observed = deepcopy(current)
+            observed = clone_state(current)
             update_oracles(observed, external_price_path[t], lambdas or {}, theta_dev, heartbeat)
             unsafe = sorted(
                 (position for position in observed.positions.values() if position.debt > 0 and
@@ -271,7 +302,7 @@ class RollingHorizonSPEPolicy:
             outcomes = []
             for probability, order in possible_orders:
                 result = run_block(current, external_price_path[t], selected, mechanism, config, lambdas,
-                                   theta_dev, heartbeat, order_override=order)
+                                   theta_dev, heartbeat, order_override=order, audit=False)
                 rewards = []
                 for identifier in identifiers:
                     before = current.liquidators[identifier]
@@ -283,7 +314,9 @@ class RollingHorizonSPEPolicy:
                 outcomes.append(Outcome(probability, result.state, (rewards[0], rewards[1])))
             return tuple(outcomes)
 
-        game = FiniteGame(choices, transitions)
+        # Full serialized state avoids collisions; only truly identical public
+        # states at the same remaining horizon reuse their certified subtree.
+        game = FiniteGame(choices, transitions, state_key=lambda current: pickle.dumps(current, protocol=5))
         solver = FiniteSPESolver(game, payoff_scale=self.payoff_scale, max_nodes=self.max_nodes)
         solution = solver.solve(state, effective_horizon)
         if solution.status != "solved" or solution.root is None:
@@ -328,7 +361,7 @@ def simulate_path(
     At the tail, the lookahead is truncated to the remaining observed scenario path;
     future prices beyond that path are never fabricated.
     """
-    state = deepcopy(initial)
+    state = clone_state(initial)
     blocks: list[BlockResult] = []
     equilibria: list[SolveResult] = []
     for t in range(len(external_price_path)):

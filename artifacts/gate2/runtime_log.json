@@ -1,0 +1,15 @@
+{
+  "protocol_sha256": "DFCBAEC5C458F97B96F0C2EB3E12D84E8CF98A25AB93F25961FF86C7B1E2C0AE",
+  "logical_cores": 8,
+  "workers": 1,
+  "phases_seconds": {
+    "dev": 60.50842450000346,
+    "heldout": 70.22171899999375,
+    "sensitivity": 163.59394100001373,
+    "historical": 34.9875064999942,
+    "plots": 4.878008200001204,
+    "manifest": 5.00003807246685e-07
+  },
+  "total_seconds": 334.18959970001015,
+  "unsolved_count": 0
+}

@@ -1,0 +1,54 @@
+{
+  "kind": "synthetic_toy_only",
+  "max_seconds_per_case": 18.0,
+  "cases": [
+    {
+      "horizon": 2,
+      "requested_blocks": 20,
+      "completed_blocks": 20,
+      "elapsed_seconds": 17.878781399995205,
+      "seconds_per_completed_block": 0.8939390699997602,
+      "projected_full_seconds_from_observed_mean": 17.878781399995205,
+      "mean_subgame_nodes_per_policy_call": 11.45,
+      "degenerate_rate_per_certified_subgame": 0.0,
+      "unsolved_rate_per_attempted_policy_call": 0.0,
+      "failure_or_censoring": null
+    },
+    {
+      "horizon": 3,
+      "requested_blocks": 20,
+      "completed_blocks": 2,
+      "elapsed_seconds": 20.75665989999834,
+      "seconds_per_completed_block": 10.37832994999917,
+      "projected_full_seconds_from_observed_mean": 207.5665989999834,
+      "mean_subgame_nodes_per_policy_call": 133,
+      "degenerate_rate_per_certified_subgame": 0.0,
+      "unsolved_rate_per_attempted_policy_call": 0.0,
+      "failure_or_censoring": "time-capped after completed blocks"
+    },
+    {
+      "horizon": 2,
+      "requested_blocks": 300,
+      "completed_blocks": 20,
+      "elapsed_seconds": 18.616748100001132,
+      "seconds_per_completed_block": 0.9308374050000566,
+      "projected_full_seconds_from_observed_mean": 279.251221500017,
+      "mean_subgame_nodes_per_policy_call": 12,
+      "degenerate_rate_per_certified_subgame": 0.0,
+      "unsolved_rate_per_attempted_policy_call": 0.0,
+      "failure_or_censoring": "time-capped after completed blocks"
+    },
+    {
+      "horizon": 3,
+      "requested_blocks": 300,
+      "completed_blocks": 2,
+      "elapsed_seconds": 21.199970100002247,
+      "seconds_per_completed_block": 10.599985050001123,
+      "projected_full_seconds_from_observed_mean": 3179.995515000337,
+      "mean_subgame_nodes_per_policy_call": 133,
+      "degenerate_rate_per_certified_subgame": 0.0,
+      "unsolved_rate_per_attempted_policy_call": 0.0,
+      "failure_or_censoring": "time-capped after completed blocks"
+    }
+  ]
+}
