@@ -23,11 +23,17 @@ BANNED = (
 )
 
 
-def test_light_theme_text_contrast() -> None:
+def test_dark_theme_text_contrast() -> None:
     theme = tomllib.loads((ROOT / ".streamlit/config.toml").read_text(encoding="utf-8"))["theme"]
-    assert theme["base"] == "light"
-    assert theme["backgroundColor"] == "#F8FAFC"
-    assert theme["secondaryBackgroundColor"] == "#FFFFFF"
+    assert theme["base"] == "dark"
+    assert theme["backgroundColor"] == "#090C12"
+    assert theme["secondaryBackgroundColor"] == "#111622"
+    assert theme["primaryColor"] == "#22D3EE"
+    css = (ROOT / "src/defi_contagion_ui/terminal.css").read_text(encoding="utf-8")
+    assert "font-family:Inter" in css and "JetBrains Mono" in css
+    for family in ("inter", "jetbrains-mono"):
+        for subset in ("latin", "vietnamese"):
+            assert (ROOT / "src/defi_contagion_ui/fonts" / f"{family}-{subset}-wght-normal.woff2").stat().st_size > 5000
 
     def lightness(color: str) -> float:
         values = [int(color[i:i + 2], 16) / 255 for i in (1, 3, 5)]
@@ -77,18 +83,21 @@ def _figures():
         charts.sensitivity(sens, "order_flow"),
         charts.historical(hist, "2024-08", "M0"),
         charts.historical_fee(hist, "2024-08", "M0"),
+        charts.historical_dual(hist, "2024-08", "M0"),
         charts.gas_receipts(gas, summary),
         charts.gas_payers(summary),
         charts.gas_payer(summary, "protocol_admin"),
         charts.gas_payer(summary, "liquidator"),
         charts.demo_prices(small_trace),
         charts.demo_debt(small_trace),
+        charts.demo_dual(small_trace),
+        charts.gas_sensitivity(summary, 80),
     ]
 
 
 def test_all_plotly_charts_follow_legend_and_label_contract() -> None:
     figures = _figures()
-    assert len(figures) == 17
+    assert len(figures) == 20
     for fig in figures:
         layout = fig.layout
         assert layout.legend.orientation == "h"
@@ -99,14 +108,29 @@ def test_all_plotly_charts_follow_legend_and_label_contract() -> None:
                             *(str(t.name) + " " + str(t.hovertemplate) for t in fig.data)])
         assert not any(term in visible for term in BANNED), visible
     pareto = charts.dev_pareto(csv_table("dev_summary_pareto.csv"))
-    assert all(trace.type == "bar" and trace.orientation == "h" for trace in pareto.data)
-    assert sum(len(trace.x) for trace in pareto.data) == 11
+    assert all(trace.type == "scatter" and trace.mode == "lines+markers" for trace in pareto.data)
+    assert len(pareto.data) == 11
+    assert {trace.y[-1] for trace in pareto.data} == set(csv_table("dev_summary_pareto.csv")["candidate_id"])
     assert all(trace.hovertemplate for trace in pareto.data)
     tradeoff = charts.heldout_tradeoff(csv_table("heldout_holm_stats.csv"))
     assert len(tradeoff._grid_ref) == 2 and all(len(row) == 2 for row in tradeoff._grid_ref)
     assert len(tradeoff.data) == 12
-    assert {trace.marker.color for trace in tradeoff.data} == {"#DC2626", "#059669"}
+    assert all(trace.type == "scatter" and trace.error_x.type == "data" for trace in tradeoff.data)
+    assert {trace.marker.color for trace in tradeoff.data} == {"#F43F5E", "#10B981"}
+    historical = charts.historical_dual(csv_table("historical_block_traces.csv"), "2024-08", "M0")
+    assert len(historical._grid_ref) == 2 and historical.layout.hovermode == "x unified"
+    assert historical.data[0].line.shape == "hv"
+    assert len(charts.demo_dual([dict(path="treatment", block_index=i, external_eth=100,
+                                     pre_liq_spot_eth=100, end_spot_eth=99,
+                                     cumulative_written_off_A=0, cumulative_written_off_B=0)
+                                 for i in range(2)])._grid_ref) == 2
     summary = json_data("gas_benchmark_summary.json")
+    sensitivity = charts.gas_sensitivity(summary, 80)
+    lines = [trace for trace in sensitivity.data if trace.mode == "lines"]
+    assert len(lines) == 4
+    for line, target in zip(lines, (105.0, 70.1, 100.3, 89.7), strict=True):
+        slope = (line.y[-1] - line.y[0]) / (line.x[-1] - line.x[0])
+        assert abs((-line.y[0] / slope) - target) < .25
     admin = charts.gas_payer(summary, "protocol_admin")
     liquidator = charts.gas_payer(summary, "liquidator")
     assert admin.layout.yaxis.range[1] > liquidator.layout.yaxis.range[1] * 5
@@ -170,13 +194,18 @@ def test_app_renders_five_preloaded_tabs_and_stale_transition() -> None:
     assert len(app.get("plotly_chart")) >= 12
     text = " ".join(str(x.value) for x in app.markdown if x.value)
     assert r"\n" not in text
-    assert "Thanh lý trong DeFi: Khi cơ chế bảo vệ lại kích hoạt lây nhiễm" in text
+    assert "Rủi ro Lây nhiễm Thanh lý trong DeFi Lending" in text
     assert "M0: 0.000013" in text
     assert text.count("Bằng chứng định lượng:") >= 16
     assert "BẰNG CHỨNG NGHIÊN CỨU ĐÃ KHÓA" in text
     assert "DEMO CỤC BỘ" in text
-    assert "CHƯA TRIỂN KHAI MAINNET" in text
+    assert "CHƯA MAINNET" in text
+    assert '<svg class="flow-circuit"' in text
     assert not any(term in text for term in BANNED)
+    assert all(code in text for code in (f"C{i:02d}" for i in range(1, 17)))
+    assert text.count("**Nhận định:**") >= 16
+    assert text.count("**Bằng chứng định lượng:**") >= 16
+    assert text.count("**Giới hạn không được suy rộng:**") >= 16
     for table in app.dataframe:
         assert not any(term in " ".join(map(str, table.value.columns)) for term in BANNED)
     holm_tables = [table.value for table in app.dataframe if "Thước đo" in table.value.columns and "p Holm" in table.value.columns]

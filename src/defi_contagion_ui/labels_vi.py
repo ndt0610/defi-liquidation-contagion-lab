@@ -49,9 +49,9 @@ MODES = {
     "M3": "M3 · Trích quỹ riêng",
 }
 
-PALETTE = {"M0": "#475569", "M1": "#D97706", "M2": "#0D9488", "M3": "#4F46E5"}
-BAD = "#DC2626"
-GOOD = "#059669"
+PALETTE = {"M0": "#94A3B8", "M1": "#F59E0B", "M2": "#22D3EE", "M3": "#A78BFA"}
+BAD = "#F43F5E"
+GOOD = "#10B981"
 
 
 def field(name: str) -> str:

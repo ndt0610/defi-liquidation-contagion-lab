@@ -4,6 +4,8 @@ from __future__ import annotations
 
 import json
 import html
+import base64
+from pathlib import Path
 
 import pandas as pd
 import streamlit as st
@@ -16,119 +18,25 @@ from defi_contagion_ui.whatif import (PRESETS, canonical_signature, default_posi
                                      mini_transaction, positions_with_initial_hf, run_demo)
 
 st.set_page_config(page_title="Lan truyền thanh lý DeFi · Phòng nghiên cứu", page_icon="◈", layout="wide",
-                   initial_sidebar_state="auto")
+                   initial_sidebar_state="expanded")
 
-st.markdown("""
-<style>
-:root { color-scheme: light; }
-html, body, [data-testid="stAppViewContainer"] { background: #F8FAFC; color: #0F172A; }
-[data-testid="stSidebar"] { background: #FFFFFF; border-right: 1px solid #E2E8F0; }
-html, body, .stApp, button, input, textarea { font-family: 'Segoe UI', Arial, sans-serif; }
-.block-container { max-width: 1760px; padding: 1.5rem 2.25rem 4rem; }
-h1 { letter-spacing: -.035em; font-weight: 800; color: #0F172A; }
-h2, h3 { letter-spacing: -.02em; color: #0F172A; }
-p, .stCaption { color: #475569; font-size: .94rem; line-height: 1.55; }
-[data-testid="stDeployButton"], [data-testid="stToolbar"], #MainMenu, footer { display: none !important; }
-[data-testid="stTabs"] button[role="tab"] { font-weight: 650; color: #475569; }
-[data-testid="stTabs"] button[aria-selected="true"] { color: #0F766E; border-bottom-color: #0F766E; }
-div.stButton > button, div.stDownloadButton > button { border-radius: 10px; border: 1px solid #CBD5E1; font-weight: 600; }
-div.stButton > button p, div.stDownloadButton > button p { color: inherit !important; }
-div.stButton > button:hover, div.stDownloadButton > button:hover { border-color: #0F766E; color: #0F766E; }
-div.stButton > button[kind="primary"], div.stButton > button[data-testid="stBaseButton-primary"] { background:#0F766E; border-color:#0F766E; color:#FFFFFF; }
-div.stButton > button[kind="primary"]:hover, div.stButton > button[data-testid="stBaseButton-primary"]:hover { background:#0B5E58; border-color:#0B5E58; color:#FFFFFF; }
-.badge { display:inline-block; padding: 6px 11px; border-radius: 999px; font-size: .78rem; font-weight: 800; letter-spacing: .025em; margin: .2rem 0 .65rem; border: 1px solid; }
-.locked { color:#0F766E; background:#ECFDF5; border-color:#99F6E4; }
-.demo { color:#9A3412; background:#FFF7ED; border-color:#FED7AA; }
-.evm { color:#7C2D12; background:#FFF7ED; border-color:#FED7AA; }
-.document { color:#3730A3; background:#EEF2FF; border-color:#C7D2FE; }
-.hero { border:1px solid #E2E8F0; border-radius: 16px; background:#FFFFFF; padding: 21px 27px; margin-bottom:18px; box-shadow:0 1px 3px rgba(15,23,42,.06); }
-.hero .eyebrow { color:#0F766E; text-transform:uppercase; letter-spacing:.11em; font-size:.78rem; font-weight:800; }
-.hero h1 { margin:.25rem 0 .55rem; font-size:clamp(1.75rem,2.5vw,2.55rem); line-height:1.15; }
-.hero p { color:#334155; font-size:1rem; margin:.25rem 0; max-width:105ch; }
-.mechanism { background:#FFFFFF; border:1px solid #E2E8F0; border-left:5px solid var(--accent); border-radius:12px; padding:13px 15px; min-height:112px; box-shadow:0 1px 3px rgba(15,23,42,.06); }
-.mechanism strong { color:#0F172A; font-size:.94rem; display:block; margin-bottom:6px; }
-.mechanism span { color:#475569; font-size:.88rem; line-height:1.42; display:block; }
-.conclusion { background:#EFF6FF; border:1px solid #BFDBFE; border-radius:12px; padding:14px 18px; color:#0F172A; font-size:1.05rem; font-weight:750; margin:15px 0; }
-.kpi-card { background:#FFFFFF; border:1px solid #E2E8F0; border-radius:12px; padding:14px 16px; box-shadow:0 1px 3px rgba(15,23,42,.06); min-height:164px; overflow:visible; }
-.kpi-card .label { color:#475569; font-size:.875rem; font-weight:700; }
-.kpi-card .number { color:#0F172A; font-size:clamp(1.3rem,1.7vw,1.9rem); font-weight:800; line-height:1.25; margin:7px 0; overflow-wrap:anywhere; }
-.kpi-card .note { color:#475569; font-size:.875rem; line-height:1.42; }
-.kpi-card .pair { display:flex; gap:12px; flex-wrap:wrap; }
-.kpi-card .pair b { white-space:nowrap; font-size:1.12rem; }
-.panel { background:#FFFFFF; border:1px solid #E2E8F0; border-radius:12px; padding:16px 18px; box-shadow:0 1px 3px rgba(15,23,42,.06); }
-.verdict { border-radius:12px; padding:13px 16px; font-weight:800; font-size:1.15rem; margin:7px 0 15px; }
-.verdict.good { background:#ECFDF5; border:1px solid #6EE7B7; color:#047857; }
-.verdict.bad { background:#FEF2F2; border:1px solid #FCA5A5; color:#B91C1C; }
-.flow { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:21px; margin:12px 0 8px; }
-.flow-step { position:relative; border:1px solid #E2E8F0; background:#FFFFFF; border-top:4px solid var(--accent); border-radius:12px; padding:13px 15px; min-height:154px; box-shadow:0 1px 3px rgba(15,23,42,.06); }
-.flow-step:not(:last-child)::after { content:'➜'; position:absolute; right:-23px; top:43%; color:#0F766E; font-size:22px; font-weight:900; }
-.flow-step .step { color:#334155; font-weight:800; font-size:.875rem; text-transform:uppercase; }
-.flow-step strong { display:block; color:#0F172A; font-size:1rem; margin:6px 0; line-height:1.3; }
-.flow-step p { margin:0; font-size:.875rem; }
-.doc-card { border:1px solid #E2E8F0; border-radius:12px; padding:14px 16px; background:#FFFFFF; box-shadow:0 1px 3px rgba(15,23,42,.06); margin-bottom:12px; }
-.doc-card .claim-id { color:#0F766E; font-weight:800; font-size:.82rem; letter-spacing:.05em; }
-.doc-card p { color:#334155; font-size:.9rem; margin:.4rem 0; overflow-wrap:anywhere; }
-.doc-card strong { color:#0F172A; }
-code, .stMarkdown code { background:#F1F5F9 !important; color:#1E293B !important; border-radius:4px; padding:1px 4px; }
-.sidebar-list { margin:0; padding-left:1.1rem; color:#334155; line-height:1.7; font-size:.91rem; }
-.sidebar-list b { color:#0F172A; }
-.stApp, [data-testid="stAppViewContainer"] { background:#F2F6F5; }
-[data-testid="stSidebar"] { background:#FDFEFE; }
-.side-brand { display:flex; align-items:center; gap:11px; padding:11px 0 17px; border-bottom:1px solid #DDE7E6; margin-bottom:21px; }
-.side-brand .brand-symbol { display:grid; place-items:center; width:39px; height:39px; border-radius:11px; background:#123344; color:#73E5CF; font-size:1.55rem; box-shadow:0 5px 15px rgba(12,42,55,.2); }
-.side-brand b { display:block; color:#102C3C; font-size:.9rem; letter-spacing:.09em; }
-.side-brand small { display:block; color:#607581; font-size:.62rem; font-weight:700; letter-spacing:.115em; margin-top:3px; }
-.block-container { max-width:1800px; padding-top:1rem; }
-.hero { display:grid; grid-template-columns:minmax(0,1.25fr) minmax(340px,.75fr); gap:34px; align-items:stretch; overflow:hidden; min-height:336px; padding:32px 36px; border:1px solid #18394C; border-radius:20px; background:radial-gradient(circle at 72% 4%,#24495C 0%,#102C3E 42%,#0B2131 100%); box-shadow:0 18px 38px rgba(15,42,57,.17); position:relative; }
-.hero:before { content:""; position:absolute; width:340px; height:340px; border:1px solid rgba(109,225,207,.11); border-radius:50%; right:28%; top:-234px; box-shadow:0 0 0 58px rgba(109,225,207,.025),0 0 0 116px rgba(109,225,207,.018); pointer-events:none; }
-.hero-copy { position:relative; z-index:1; display:flex; flex-direction:column; align-items:flex-start; }
-.hero-topline { display:flex; align-items:center; gap:9px; color:#8CDBCF; font-size:.7rem; letter-spacing:.15em; font-weight:800; }
-.hero-divider { color:#5A7D88; margin:0 4px; }
-.live-dot { width:7px; height:7px; background:#56E3C6; border-radius:50%; box-shadow:0 0 0 5px rgba(86,227,198,.14); }
-.hero h1 { color:#F7FBFC; max-width:780px; font-size:clamp(2.15rem,3.2vw,3.35rem); font-weight:850; letter-spacing:-.055em; line-height:1.08; margin:24px 0 18px; }
-.hero h1 em { color:#71DDCD; font-style:normal; }
-.hero p { color:#D1E0E4; font-size:1rem; line-height:1.58; max-width:73ch; margin:0 0 11px; }
-.hero .hero-question { color:#FFFFFF; font-weight:700; font-size:.95rem; margin-bottom:18px; }
-.hero-tags { display:flex; flex-wrap:wrap; gap:8px; margin-top:auto; }
-.hero-tags span { color:#B7DAD6; background:rgba(158,225,213,.09); border:1px solid rgba(158,225,213,.22); padding:6px 9px; border-radius:5px; font-size:.67rem; font-weight:800; letter-spacing:.09em; }
-.hero-visual { align-self:center; min-width:0; padding:19px 19px 13px; border:1px solid rgba(162,223,220,.2); border-radius:15px; background:linear-gradient(145deg,rgba(23,55,73,.9),rgba(7,27,40,.75)); box-shadow:inset 0 1px rgba(255,255,255,.08),0 12px 28px rgba(0,0,0,.18); position:relative; z-index:1; }
-.visual-head,.visual-foot { display:flex; align-items:center; justify-content:space-between; color:#8FD4CB; font-size:.66rem; font-weight:800; letter-spacing:.12em; }
-.visual-head span:last-child { color:#809FAB; }
-.hero-visual svg { display:block; width:100%; height:auto; margin:8px 0 0; }
-.visual-foot { gap:5px; color:#C0D9D9; font-size:.59rem; letter-spacing:.03em; border-top:1px solid #335062; padding-top:11px; }
-.visual-foot i { display:inline-block; width:7px; height:7px; border-radius:50%; background:#63DCC7; margin-right:4px; }
-.visual-foot span:nth-child(even) { color:#62D0BD; font-size:1rem; }
-.hero-visual small { display:block; color:#85A6AF; font-size:.57rem; letter-spacing:.07em; margin-top:11px; }
-[data-testid="stTabs"] [role="tablist"] { gap:4px; padding:5px; background:#E6EEEC; border:1px solid #DCE8E5; border-radius:12px; width:fit-content; max-width:100%; overflow-x:auto; margin:4px 0 20px; }
-[data-testid="stTabs"] [role="tab"] { color:#47616B; border-radius:8px; padding:8px 15px; font-size:.84rem; transition:background .18s ease,color .18s ease; }
-[data-testid="stTabs"] [role="tab"] p { color:inherit !important; margin:0; font-weight:700; }
-[data-testid="stTabs"] [role="tab"]:hover { background:#D7E7E4; color:#103445; }
-[data-testid="stTabs"] [role="tab"][aria-selected="true"] { background:#103445; color:#FFFFFF; box-shadow:0 3px 9px rgba(16,52,69,.2); }
-[data-testid="stTabs"] .react-aria-SelectionIndicator { display:none; }
-.section-kicker { color:#088A7D; font-size:.7rem; font-weight:850; letter-spacing:.15em; margin:4px 0 8px; }
-.mechanism { min-height:150px; border:1px solid #DCE8E5; border-top:4px solid var(--accent); border-left:1px solid #DCE8E5; border-radius:13px; box-shadow:0 6px 18px rgba(17,62,72,.055); transition:transform .18s ease,box-shadow .18s ease; }
-.mechanism:hover { transform:translateY(-3px); box-shadow:0 13px 25px rgba(17,62,72,.11); }
-.mechanism-top { display:flex; justify-content:space-between; align-items:center; margin-bottom:16px; }
-.mechanism-top b { font-size:1.45rem; letter-spacing:-.06em; color:var(--accent); line-height:1; }
-.mechanism-top span { color:var(--accent); font-size:1.1rem; }
-.mechanism strong { font-size:1rem; }
-.mechanism > span { min-height:40px; }
-.conclusion { border:1px solid #AADFD6; border-left:5px solid #0D9488; background:linear-gradient(90deg,#E7F6F1,#F5FBF8); padding:16px 19px; box-shadow:0 5px 14px rgba(13,148,136,.06); }
-.kpi-card { min-height:179px; border:1px solid #DCE8E5; border-radius:13px; box-shadow:0 6px 18px rgba(17,62,72,.055); position:relative; padding:17px 18px; }
-.kpi-card:before { content:""; position:absolute; height:3px; left:18px; right:18px; top:0; border-radius:0 0 3px 3px; background:#14B8A6; }
-.kpi-card .label { color:#59717B; text-transform:uppercase; font-size:.73rem; letter-spacing:.07em; }
-.kpi-card .number { color:#103445; font-size:clamp(1.55rem,2vw,2.2rem); font-variant-numeric:tabular-nums; margin:11px 0; }
-.kpi-card .note { color:#415A65; }
-[data-testid="stPlotlyChart"] { border:1px solid #DCE8E5; border-radius:13px; overflow:hidden; box-shadow:0 5px 16px rgba(17,62,72,.045); background:#FFFFFF; }
-div.stButton > button,div.stDownloadButton > button { transition:transform .16s ease,box-shadow .16s ease,background .16s ease; }
-div.stButton > button:hover,div.stDownloadButton > button:hover { transform:translateY(-1px); box-shadow:0 5px 12px rgba(16,52,69,.11); }
-div.stButton > button:focus-visible,div.stDownloadButton > button:focus-visible { outline:3px solid #5FD6C6; outline-offset:2px; }
-@media (prefers-reduced-motion: reduce) { .mechanism,div.stButton > button,div.stDownloadButton > button,[data-testid="stTabs"] [role="tab"] { transition:none; } }
-@media (max-width: 1120px) { .hero { grid-template-columns:1fr; } .hero-visual { width:100%; max-width:580px; } }
-@media (max-width: 1050px) { .flow { grid-template-columns:repeat(2,minmax(0,1fr)); } .flow-step:nth-child(2)::after { display:none; } }
-@media (max-width: 760px) { .block-container { padding:1rem; } .hero { padding:21px; grid-template-columns:1fr; gap:18px; } .hero h1 { font-size:2rem; } .hero-visual { padding:12px; } .flow { grid-template-columns:1fr; } .flow-step::after { display:none; } .kpi-card { min-height:unset; } [data-testid="stTabs"] [role="tablist"] { width:100%; } }
-</style>
-""", unsafe_allow_html=True)
+@st.cache_data(show_spinner=False)
+def terminal_style() -> str:
+    root = Path(__file__).parent / "src/defi_contagion_ui"
+    font_files = (
+        ("Inter", "inter-latin-wght-normal.woff2", "U+0000-00FF,U+0131,U+0152-0153,U+2000-206F,U+20AC,U+2122"),
+        ("Inter", "inter-vietnamese-wght-normal.woff2", "U+0102-0103,U+0110-0111,U+0128-0129,U+0168-0169,U+01A0-01A1,U+01AF-01B0,U+0300-0301,U+0303-0304,U+0308-0309,U+0323,U+0329,U+1EA0-1EF9,U+20AB"),
+        ("JetBrains Mono", "jetbrains-mono-latin-wght-normal.woff2", "U+0000-00FF,U+0131,U+0152-0153,U+2000-206F,U+20AC,U+2122"),
+        ("JetBrains Mono", "jetbrains-mono-vietnamese-wght-normal.woff2", "U+0102-0103,U+0110-0111,U+0128-0129,U+0168-0169,U+01A0-01A1,U+01AF-01B0,U+0300-0301,U+0303-0304,U+0308-0309,U+0323,U+0329,U+1EA0-1EF9,U+20AB"),
+    )
+    faces = []
+    for family, filename, characters in font_files:
+        encoded = base64.b64encode((root / "fonts" / filename).read_bytes()).decode("ascii")
+        faces.append(f"@font-face{{font-family:'{family}';src:url(data:font/woff2;base64,{encoded}) format('woff2');font-style:normal;font-weight:100 900;font-display:swap;unicode-range:{characters};}}")
+    return "<style>" + "".join(faces) + (root / "terminal.css").read_text(encoding="utf-8") + "</style>"
+
+
+st.markdown(terminal_style(), unsafe_allow_html=True)
 
 
 def badge(text: str, kind: str = "locked") -> None:
@@ -168,14 +76,14 @@ runtime = json_data("runtime_log.json")
 
 with st.sidebar:
     st.markdown('''<div class="side-brand"><span class="brand-symbol">◈</span><span><b>CONTAGION / LAB</b><small>DEFI RESEARCH TERMINAL · 05</small></span></div>''', unsafe_allow_html=True)
-    badge("NGUYÊN MẪU HỌC THUẬT CỤC BỘ — CHƯA TRIỂN KHAI MAINNET", "evm")
+    badge("NGUYÊN MẪU HỌC THUẬT CỤC BỘ · CHƯA MAINNET", "evm")
     st.caption("Mô hình hai giao thức giả lập. Mọi kết quả thử trong tab 03 chỉ tồn tại trong phiên.")
     st.markdown("**Bốn quy tắc thanh lý**")
     st.markdown('''<ul class="sidebar-list">
-      <li><b>M0</b> · Thưởng cố định</li>
-      <li><b>M1</b> · Chặn trần mỗi block</li>
-      <li><b>M2</b> · Thưởng theo HF</li>
-      <li><b>M3</b> · Trích quỹ dự phòng</li>
+      <li style="--dot:#94A3B8"><b>M0</b> · Thưởng cố định</li>
+      <li style="--dot:#F59E0B"><b>M1</b> · Chặn trần mỗi block</li>
+      <li style="--dot:#22D3EE"><b>M2</b> · Thưởng theo HF</li>
+      <li style="--dot:#A78BFA"><b>M3</b> · Trích quỹ dự phòng</li>
     </ul>''', unsafe_allow_html=True)
     st.divider()
     passed, total, errors = verify_snapshot()
@@ -188,9 +96,9 @@ with st.sidebar:
 st.markdown("""<section class="hero" aria-label="Tổng quan nghiên cứu">
   <div class="hero-copy">
     <div class="hero-topline"><span class="live-dot"></span> RESEARCH TERMINAL <span class="hero-divider">/</span> BÀI TOÁN TRONG 15 GIÂY</div>
-    <h1>Thanh lý trong DeFi: Khi cơ chế bảo vệ lại kích hoạt lây nhiễm</h1>
-    <p>Khi giá ETH/WBTC giảm sâu, người thanh lý bán tài sản thế chấp qua bể AMM để trả nợ. Lệnh bán có thể kéo giá bể xuống thêm, truyền qua oracle và khiến khoản vay ở giao thức khác mất an toàn.</p>
-    <p class="hero-question">M1–M3 giảm lây nhiễm được bao nhiêu, và phải trả giá bằng bao nhiêu nợ xấu so với M0?</p>
+    <h1>Rủi ro Lây nhiễm Thanh lý trong DeFi Lending</h1>
+    <p>Khi tài sản thế chấp ETH/WBTC giảm sâu, bot thanh lý bán tài sản qua bể AMM để trả nợ. Giá bể có thể giảm thêm, truyền qua oracle và khiến khoản vay ở giao thức khác mất an toàn.</p>
+    <p class="hero-question">Mô hình trò chơi SPE và hợp đồng EVM kiểm chứng M1–M3 có giải quyết được đánh đổi lây nhiễm ↔ nợ xấu tốt hơn M0 hay không.</p>
     <div class="hero-tags"><span>04 CƠ CHẾ</span><span>02 GIAO THỨC</span><span>33/33 HASH KHỚP</span></div>
   </div>
   <div class="hero-visual" role="img" aria-label="Sơ đồ minh họa: cú sốc tại giao thức A truyền qua bể AMM và oracle sang giao thức B. Đây không phải dữ liệu giá thị trường.">
@@ -218,10 +126,10 @@ with tab1:
     st.markdown('<div class="section-kicker">01 / POLICY ENGINE</div>', unsafe_allow_html=True)
     st.subheader("Bốn cách ứng xử khi một khoản vay mất an toàn")
     mechanism_cards = [
-        ("M0 · Chuẩn", "Thưởng thanh lý cố định 5% ở A, 8% ở B.", "#475569"),
-        ("M1 · Chặn trần mỗi block", "Giới hạn lượng thế chấp bán mỗi block để giảm trượt giá.", "#D97706"),
-        ("M2 · Thưởng động theo HF", "Thưởng thấp khi mới chạm ngưỡng, tăng khi sức khỏe khoản vay xấu đi.", "#0D9488"),
-        ("M3 · Trích quỹ dự phòng", "Trích 40% thặng dư trước gas vào quỹ bù lỗ riêng từng giao thức.", "#4F46E5"),
+        ("M0 · Chuẩn", "Thưởng thanh lý cố định 5% ở A, 8% ở B.", "#94A3B8"),
+        ("M1 · Chặn trần block", "Giới hạn lượng thế chấp bán mỗi block theo độ sâu bể.", "#F59E0B"),
+        ("M2 · Thưởng động HF", "Thưởng thấp khi mới chạm ngưỡng, tăng khi nợ xấu đi.", "#22D3EE"),
+        ("M3 · Trích quỹ riêng", "Trích 40% thặng dư trước gas vào quỹ riêng từng giao thức.", "#A78BFA"),
     ]
     for column, (title, description, color) in zip(st.columns(4), mechanism_cards, strict=True):
         code, name = title.split(" · ", 1)
@@ -234,7 +142,7 @@ with tab1:
     with k1:
         kpi("Kiểm định có khác biệt", f"{int(holm.holm_reject_0_05.sum())} / 12", "p Holm ≤ 0,0455; khác biệt không đồng nghĩa thắng toàn diện.")
     with k2:
-        kpi("Nợ xấu ròng H2", f'<div class="pair"><b style="color:#DC2626">M1: {h2m1.mean_net_bad_debt_ratio:.5f}</b><b>M0: {h2m0.mean_net_bad_debt_ratio:.6f}</b></div>',
+        kpi("Nợ xấu ròng H2", f'<div class="pair"><b style="color:#F43F5E">M1: {h2m1.mean_net_bad_debt_ratio:.5f}</b><b>M0: {h2m0.mean_net_bad_debt_ratio:.6f}</b></div>',
             "M1 không gửi lệnh ở họ rút thanh khoản và nghẽn gas.")
     with k3:
         kpi("Gas EVM · M1 so M0", f"+{m1cold['overhead_percent_vs_m0']:.2f}%".replace(".", ","),
@@ -283,10 +191,24 @@ with tab1:
     st.divider()
     st.subheader("Đường lây nhiễm: bốn bước có hướng")
     st.markdown('''<div class="flow" role="img" aria-label="Bốn bước lây nhiễm từ sốc giá ở A tới mất an toàn ở B">
-      <div class="flow-step" style="--accent:#475569"><div class="step">Bước 1 · Sốc giá</div><strong>Vị thế A xuống HF &lt; 1</strong><p>ETH/WBTC giảm; một khoản vay ở giao thức A chạm ngưỡng thanh lý.</p></div>
-      <div class="flow-step" style="--accent:#D97706"><div class="step">Bước 2 · Cạnh tranh gas</div><strong>L1/L2 đấu PGA và bán CPMM</strong><p>Tài sản thế chấp bị bán qua bể ETH/WBTC để hoàn trả nợ.</p></div>
-      <div class="flow-step" style="--accent:#0D9488"><div class="step">Bước 3 · Kênh giá</div><strong>Trượt giá truyền qua oracle λ</strong><p>Giá bể giảm và oracle trễ phản ánh một phần tác động.</p></div>
-      <div class="flow-step" style="--accent:#4F46E5"><div class="step">Bước 4 · Lây sang B</div><strong>HF của B có thể xuống dưới 1</strong><p>Vị thế ở giao thức B lệch ngưỡng tại cùng block so với đối chứng.</p></div>
+      <svg class="flow-circuit" viewBox="0 0 1200 220" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <defs><marker id="wire-arrow" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M1 1L7 4L1 7" fill="none" stroke="#22D3EE" stroke-width="1.4"/></marker></defs>
+        <g fill="none" stroke="#22D3EE" stroke-width="2" marker-end="url(#wire-arrow)"><path d="M281 105H305"/><path d="M581 105H605"/><path d="M881 105H905"/></g>
+        <g font-family="Inter,Segoe UI,sans-serif">
+          <rect x="8" y="16" width="273" height="190" rx="8" fill="#111622" stroke="#526174"/><path d="M9 17H280" stroke="#94A3B8" stroke-width="3"/>
+          <text x="26" y="50" fill="#94A3B8" font-size="14" font-weight="800">01 / PRICE SHOCK</text><text x="26" y="88" fill="#F1F5F9" font-size="19" font-weight="750">Giao thức A · HF &lt; 1</text><text x="26" y="124" fill="#A6B5C9" font-size="14">ETH/WBTC giảm sâu</text><text x="26" y="149" fill="#A6B5C9" font-size="14">→ vị thế đủ điều kiện</text><text x="26" y="182" fill="#94A3B8" font-size="12">TRIGGER / A</text>
+          <rect x="308" y="16" width="273" height="190" rx="8" fill="#111622" stroke="#745321"/><path d="M309 17H580" stroke="#F59E0B" stroke-width="3"/>
+          <text x="326" y="50" fill="#F59E0B" font-size="14" font-weight="800">02 / PGA · CPMM</text><text x="326" y="88" fill="#F1F5F9" font-size="19" font-weight="750">L1/L2 đấu gas · x·y=k</text><text x="326" y="124" fill="#A6B5C9" font-size="14">Bán thế chấp lên bể</text><text x="326" y="149" fill="#A6B5C9" font-size="14">→ trượt giá nội sinh</text><text x="326" y="182" fill="#F59E0B" font-size="12">EXECUTION / AMM</text>
+          <rect x="608" y="16" width="273" height="190" rx="8" fill="#111622" stroke="#236B79"/><path d="M609 17H880" stroke="#22D3EE" stroke-width="3"/>
+          <text x="626" y="50" fill="#22D3EE" font-size="14" font-weight="800">03 / ORACLE λ</text><text x="626" y="88" fill="#F1F5F9" font-size="19" font-weight="750">Giá bể đi qua oracle</text><text x="626" y="124" fill="#A6B5C9" font-size="14">Trễ cập nhật λ</text><text x="626" y="149" fill="#A6B5C9" font-size="14">→ giá thế chấp B đổi</text><text x="626" y="182" fill="#22D3EE" font-size="12">TRANSMISSION / PRICE</text>
+          <rect x="908" y="16" width="273" height="190" rx="8" fill="#111622" stroke="#664B86"/><path d="M909 17H1180" stroke="#A78BFA" stroke-width="3"/>
+          <text x="926" y="50" fill="#A78BFA" font-size="14" font-weight="800">04 / SPILLOVER</text><text x="926" y="88" fill="#F1F5F9" font-size="19" font-weight="750">Giao thức B · HF &lt; 1</text><text x="926" y="124" fill="#A6B5C9" font-size="14">Vị thế B lệch ngưỡng</text><text x="926" y="149" fill="#A6B5C9" font-size="14">so với đường đối chứng</text><text x="926" y="182" fill="#A78BFA" font-size="12">OUTCOME / B</text>
+        </g>
+      </svg>
+      <div class="flow-step" style="--accent:#94A3B8"><div class="step">01 · SỐC GIÁ</div><strong>Giao thức A · HF &lt; 1</strong><p>ETH/WBTC giảm; vị thế A đủ điều kiện thanh lý.</p></div>
+      <div class="flow-step" style="--accent:#F59E0B"><div class="step">02 · PGA / CPMM</div><strong>L1/L2 đấu gas · x·y=k</strong><p>Tài sản thế chấp được bán qua bể để hoàn trả nợ.</p></div>
+      <div class="flow-step" style="--accent:#22D3EE"><div class="step">03 · ORACLE λ</div><strong>Trượt giá qua oracle trễ</strong><p>Giá bể giảm; oracle phản ánh một phần tác động.</p></div>
+      <div class="flow-step" style="--accent:#A78BFA"><div class="step">04 · SPILLOVER</div><strong>Giao thức B · HF &lt; 1</strong><p>Vị thế B lệch ngưỡng tại cùng block so với đối chứng.</p></div>
     </div>''', unsafe_allow_html=True)
     st.caption("Đây là luồng nhân quả giả định trong mô hình; chỉ số sai khác B còn có thể bị ảnh hưởng bởi độ trễ oracle khi giá ngoại sinh hồi phục.")
     st.markdown("#### Phóng to một cụm giao thức")
@@ -307,9 +229,9 @@ with tab2:
     st.subheader("Đường chọn Dev và đánh đổi Held-out")
     st.info("Cả 11 cấu hình đều có nợ xấu ròng Dev = 0. Vì thế điểm chọn J phụ thuộc hoàn toàn vào sai khác B; chỉ M1_1 nằm trên biên Pareto Dev.")
     show(charts.dev_pareto(dev))
-    st.caption("Thanh đậm viền là cấu hình được khóa trong từng cơ chế. 11 ứng viên được xếp theo J, không theo diễn giải hậu nghiệm.")
+    st.caption("Chấm lớn có viền là cấu hình được khóa trong từng cơ chế. Cả 11 cấu hình có nợ xấu ròng Dev = 0; J chọn theo sai khác B.")
     show(charts.heldout_tradeoff(holm))
-    st.caption("Đỏ: xấu hơn M0; xanh: cải thiện. ★: p Holm ≤ 0,05. Mỗi trục dùng đơn vị riêng và khoảng tin cậy bootstrap 95% của **trung bình**.")
+    st.caption("Đỏ: xấu hơn M0; xanh: cải thiện. Chấm là chênh lệch trung bình, thanh ngang là CI bootstrap 95%; p hiển thị là p Holm.")
     display_holm = pd.DataFrame([
         {"Thước đo": field(row.endpoint), "So sánh": row.comparison,
          "Chênh lệch TB": f"{row.mean_diff:+.6f}",
@@ -342,11 +264,7 @@ with tab2:
     period = h1.selectbox("Cửa sổ stress lịch sử", ("2022-11", "2024-08"), format_func=lambda s: "11/2022" if s == "2022-11" else "08/2024", key="historical_period")
     hist_mode = h2.selectbox("Cơ chế trong cửa sổ", tuple(MODES), format_func=mode, key="historical_mode")
     history_trace = csv_table("historical_block_traces.csv")
-    price_panel, fee_panel = st.columns(2)
-    with price_panel:
-        show(charts.historical(history_trace, period, hist_mode))
-    with fee_panel:
-        show(charts.historical_fee(history_trace, period, hist_mode))
+    show(charts.historical_dual(history_trace, period, hist_mode))
     hist = csv_table("historical_stress_runs.csv")
     chosen_hist = hist[(hist.family == period)][["mechanism", "mean_base_fee_observed_gwei", "mean_base_fee_simulated_gwei", "mean_abs_base_fee_gap_gwei", "participation_rate", "causal_b_spillover_count"]].copy()
     chosen_hist.columns = ["Cơ chế", "Phí cơ sở quan sát (gwei)", "Phí cơ sở mô phỏng (gwei)", "Sai lệch tuyệt đối (gwei)", "Tỷ lệ gửi lệnh", "Sai khác B theo block"]
@@ -453,8 +371,7 @@ with tab3:
                 kpi("Đỉnh sụt giá · thử / M0", f"{metric['peak_endogenous_drawdown']:.2%} / {base['peak_endogenous_drawdown']:.2%}", "Tác động nội sinh trong block.")
             with cards2[1]:
                 kpi("Thời gian chạy phiên", f"{result['elapsed_seconds']:.3f} giây", "H = 2; tối đa 8 vị thế và 12 block.")
-            show(charts.demo_prices(result["traces"]))
-            show(charts.demo_debt(result["traces"]))
+            show(charts.demo_dual(result["traces"]))
             st.caption("Đường nợ là nợ đã xóa tích lũy; tỷ lệ nợ xấu ròng đánh giá cuối kỳ bằng thanh lý cưỡng bức giả định.")
             if st.session_state.get("ui_show_comparison"):
                 compare = pd.DataFrame([{"Thước đo": field(k), "Phiên đang chọn": metric[k], "M0 cùng đầu vào": base[k]}
@@ -471,7 +388,7 @@ with tab4:
     show(charts.gas_receipts(gas_csv, gas_summary))
     cap_receipt = next(r for r in gas_summary["comparable_receipts"] if r["action"] == "revert_cap_exhausted")
     cap_used = f"{cap_receipt['gas_used']:,}".replace(",", ".")
-    st.info(f"M1 có thêm ca hoàn tác do hết trần: **{cap_used} gas**. Ca này chỉ áp dụng cho M1 nên được tách riêng, không vẽ ba cột rỗng của cơ chế còn lại.")
+    st.markdown(f'<div class="terminal-callout"><span>REVERT / M1 ONLY</span><b>{cap_used} gas</b><small>Hoàn tác do hết trần; không áp dụng cho M0, M2, M3.</small></div>', unsafe_allow_html=True)
     payer_admin, payer_liquidator = st.columns(2)
     with payer_admin:
         show(charts.gas_payer(gas_summary, "protocol_admin"))
@@ -479,7 +396,8 @@ with tab4:
         show(charts.gas_payer(gas_summary, "liquidator"))
     st.caption("Quản trị trả gas triển khai và khởi tạo một lần (~4,53 triệu); tác nhân thanh lý trả gas vận hành cặp lệnh mẫu (473.750–574.741). Hai đồ thị dùng trục Y độc lập.")
     st.info("Lệnh thứ hai cùng block rẻ hơn chủ yếu do đường thực thi và SSTORE ghi từ giá trị khác 0 sang khác 0. EIP-2929 đặt lại trạng thái warm ở **mỗi giao dịch**; không có warm slot truyền từ lệnh trước.")
-    fee_demo = st.slider("Phí cơ sở minh họa (gwei)", 1, 500, 80, 1, key="evm_fee")
+    fee_demo = st.slider("Phí cơ sở minh họa (gwei)", 0, 200, 80, 1, key="evm_fee")
+    show(charts.gas_sensitivity(gas_summary, fee_demo))
     margins = []
     for m in MODES:
         receipt = next(r for r in gas_summary["comparable_receipts"] if r["mode"] == m and r["action"] == "success_cold")
@@ -514,7 +432,8 @@ with tab5:
             for column, row in zip(columns, records[start:start + 2], strict=False):
                 with column:
                     with st.container(border=True):
-                        st.markdown(f"**{row['Mã']} · {sanitize_markdown(row['Nhận định'])}**")
+                        st.markdown(f'<span class="claim-id">{html.escape(row["Mã"])}</span>', unsafe_allow_html=True)
+                        st.markdown("**Nhận định:** " + sanitize_markdown(row["Nhận định"]))
                         st.markdown("**Bằng chứng định lượng:** " + sanitize_markdown(row["Bằng chứng"]))
                         st.markdown("**Giới hạn không được suy rộng:** " + sanitize_markdown(row["Giới hạn"]))
     choices = {"Báo cáo học thuật": "REPORT.md", "Mô hình tin cậy": "docs/TRUST_MODEL.md",
