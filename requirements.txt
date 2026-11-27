@@ -1,2 +1,4 @@
 -c requirements-lock.txt
 -e .[dev]
+streamlit==1.67.0
+plotly==7.2.0
