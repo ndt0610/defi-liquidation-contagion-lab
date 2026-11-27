@@ -1,0 +1,521 @@
+{
+  "kind": "mined_hardhat_local_receipts_only",
+  "measurement_method": "transaction receipt.gasUsed; no estimateGas",
+  "versions": {
+    "node": "v24.19.0",
+    "hardhat": "3.23.0",
+    "solidity": "0.8.28",
+    "openzeppelin": "5.6.1"
+  },
+  "token_decimals": {
+    "collateral": 18,
+    "stablecoin": 18
+  },
+  "cold_warm_note": "First versus second transaction in the same block. EIP-2929 access warmth resets per transaction; storage value transitions can differ.",
+  "payer_note": "protocol_admin pays deployment/setup/oracle updates; liquidator pays successful and reverted liquidation",
+  "gate2_assumptions": {
+    "success_gas": 210000,
+    "revert_gas": 90000
+  },
+  "comparable_receipts": [
+    {
+      "mode": "M0",
+      "payer": "liquidator",
+      "action": "success_cold",
+      "phase": "success_pair",
+      "status": 1,
+      "gas_used": 161159,
+      "block_number": 19,
+      "transaction_hash": "0x11be99b2979fed8681dc4f44f97b57dbe95cfc49ff784cf6ceb171401ed32f51",
+      "note": "first transaction in block",
+      "m0_reference_gas": 161159,
+      "delta_gas_vs_m0": 0,
+      "overhead_percent_vs_m0": 0,
+      "gate2_assumed_gas": 210000,
+      "delta_vs_gate2_assumption": -48841
+    },
+    {
+      "mode": "M0",
+      "payer": "liquidator",
+      "action": "success_warm",
+      "phase": "success_pair",
+      "status": 1,
+      "gas_used": 126971,
+      "block_number": 19,
+      "transaction_hash": "0xd96271af712d722fb77824a99c06e131c1d8196c90daaf1f38207e3bb2ff02c7",
+      "note": "second transaction in same block; EIP-2929 access warmth resets per transaction",
+      "m0_reference_gas": 126971,
+      "delta_gas_vs_m0": 0,
+      "overhead_percent_vs_m0": 0,
+      "gate2_assumed_gas": 210000,
+      "delta_vs_gate2_assumption": -83029
+    },
+    {
+      "mode": "M0",
+      "payer": "liquidator",
+      "action": "revert_slippage",
+      "phase": "success_pair",
+      "status": 0,
+      "gas_used": 92864,
+      "block_number": 21,
+      "transaction_hash": "0xc2374ac4e0da8f30aba71db8b4cf38c96e685efc328baffd0ce138e9e4817e3f",
+      "note": "",
+      "m0_reference_gas": 92864,
+      "delta_gas_vs_m0": 0,
+      "overhead_percent_vs_m0": 0,
+      "gate2_assumed_gas": 90000,
+      "delta_vs_gate2_assumption": 2864
+    },
+    {
+      "mode": "M0",
+      "payer": "liquidator",
+      "action": "success_writeoff",
+      "phase": "writeoff",
+      "status": 1,
+      "gas_used": 171546,
+      "block_number": 20,
+      "transaction_hash": "0xa53cb1fef40e2e12c79c2c88db1b240d184bb298f16d3414b0cb4a8f96ca98b0",
+      "note": "",
+      "m0_reference_gas": 171546,
+      "delta_gas_vs_m0": 0,
+      "overhead_percent_vs_m0": 0,
+      "gate2_assumed_gas": 210000,
+      "delta_vs_gate2_assumption": -38454
+    },
+    {
+      "mode": "M1",
+      "payer": "liquidator",
+      "action": "success_cold",
+      "phase": "success_pair",
+      "status": 1,
+      "gas_used": 231273,
+      "block_number": 19,
+      "transaction_hash": "0x4d7d6f055aa96f6a253d5a12c783928beb3e8b02bb36ccf398e5568e2fb87216",
+      "note": "first transaction in block",
+      "m0_reference_gas": 161159,
+      "delta_gas_vs_m0": 70114,
+      "overhead_percent_vs_m0": 43.506102668792934,
+      "gate2_assumed_gas": 210000,
+      "delta_vs_gate2_assumption": 21273
+    },
+    {
+      "mode": "M1",
+      "payer": "liquidator",
+      "action": "success_warm",
+      "phase": "success_pair",
+      "status": 1,
+      "gas_used": 139034,
+      "block_number": 19,
+      "transaction_hash": "0x410ff72a94ed8f844734755b19a561f3594c5fe66ef474db468dc6d9eadbb5ce",
+      "note": "second transaction in same block; EIP-2929 access warmth resets per transaction",
+      "m0_reference_gas": 126971,
+      "delta_gas_vs_m0": 12063,
+      "overhead_percent_vs_m0": 9.500594623969253,
+      "gate2_assumed_gas": 210000,
+      "delta_vs_gate2_assumption": -70966
+    },
+    {
+      "mode": "M1",
+      "payer": "liquidator",
+      "action": "revert_slippage",
+      "phase": "success_pair",
+      "status": 0,
+      "gas_used": 111678,
+      "block_number": 21,
+      "transaction_hash": "0x6f5a58c0b8f08ca17cbf1fa8ef8af000c08f3676695b972a62f870954e498600",
+      "note": "",
+      "m0_reference_gas": 92864,
+      "delta_gas_vs_m0": 18814,
+      "overhead_percent_vs_m0": 20.25973466574776,
+      "gate2_assumed_gas": 90000,
+      "delta_vs_gate2_assumption": 21678
+    },
+    {
+      "mode": "M1",
+      "payer": "liquidator",
+      "action": "success_writeoff",
+      "phase": "writeoff",
+      "status": 1,
+      "gas_used": 241660,
+      "block_number": 20,
+      "transaction_hash": "0x3664937bcbb90cf980ffb489b1a48eb086817bb7d3a151d22a7b405e236ed6d9",
+      "note": "",
+      "m0_reference_gas": 171546,
+      "delta_gas_vs_m0": 70114,
+      "overhead_percent_vs_m0": 40.87183612558731,
+      "gate2_assumed_gas": 210000,
+      "delta_vs_gate2_assumption": 31660
+    },
+    {
+      "mode": "M2",
+      "payer": "liquidator",
+      "action": "success_cold",
+      "phase": "success_pair",
+      "status": 1,
+      "gas_used": 168048,
+      "block_number": 19,
+      "transaction_hash": "0x4d7d6f055aa96f6a253d5a12c783928beb3e8b02bb36ccf398e5568e2fb87216",
+      "note": "first transaction in block",
+      "m0_reference_gas": 161159,
+      "delta_gas_vs_m0": 6889,
+      "overhead_percent_vs_m0": 4.274660428520901,
+      "gate2_assumed_gas": 210000,
+      "delta_vs_gate2_assumption": -41952
+    },
+    {
+      "mode": "M2",
+      "payer": "liquidator",
+      "action": "success_warm",
+      "phase": "success_pair",
+      "status": 1,
+      "gas_used": 133860,
+      "block_number": 19,
+      "transaction_hash": "0x410ff72a94ed8f844734755b19a561f3594c5fe66ef474db468dc6d9eadbb5ce",
+      "note": "second transaction in same block; EIP-2929 access warmth resets per transaction",
+      "m0_reference_gas": 126971,
+      "delta_gas_vs_m0": 6889,
+      "overhead_percent_vs_m0": 5.42564837640091,
+      "gate2_assumed_gas": 210000,
+      "delta_vs_gate2_assumption": -76140
+    },
+    {
+      "mode": "M2",
+      "payer": "liquidator",
+      "action": "revert_slippage",
+      "phase": "success_pair",
+      "status": 0,
+      "gas_used": 99753,
+      "block_number": 21,
+      "transaction_hash": "0x2164e6d7aa7cce3b3546add8969b7b0647da455e5c645bc161cd12b47db6678d",
+      "note": "",
+      "m0_reference_gas": 92864,
+      "delta_gas_vs_m0": 6889,
+      "overhead_percent_vs_m0": 7.418375258442453,
+      "gate2_assumed_gas": 90000,
+      "delta_vs_gate2_assumption": 9753
+    },
+    {
+      "mode": "M2",
+      "payer": "liquidator",
+      "action": "success_writeoff",
+      "phase": "writeoff",
+      "status": 1,
+      "gas_used": 178435,
+      "block_number": 20,
+      "transaction_hash": "0x3664937bcbb90cf980ffb489b1a48eb086817bb7d3a151d22a7b405e236ed6d9",
+      "note": "",
+      "m0_reference_gas": 171546,
+      "delta_gas_vs_m0": 6889,
+      "overhead_percent_vs_m0": 4.015832488078999,
+      "gate2_assumed_gas": 210000,
+      "delta_vs_gate2_assumption": -31565
+    },
+    {
+      "mode": "M3",
+      "payer": "liquidator",
+      "action": "success_cold",
+      "phase": "success_pair",
+      "status": 1,
+      "gas_used": 185992,
+      "block_number": 19,
+      "transaction_hash": "0x4d7d6f055aa96f6a253d5a12c783928beb3e8b02bb36ccf398e5568e2fb87216",
+      "note": "first transaction in block",
+      "m0_reference_gas": 161159,
+      "delta_gas_vs_m0": 24833,
+      "overhead_percent_vs_m0": 15.409006012695537,
+      "gate2_assumed_gas": 210000,
+      "delta_vs_gate2_assumption": -24008
+    },
+    {
+      "mode": "M3",
+      "payer": "liquidator",
+      "action": "success_warm",
+      "phase": "success_pair",
+      "status": 1,
+      "gas_used": 134704,
+      "block_number": 19,
+      "transaction_hash": "0x410ff72a94ed8f844734755b19a561f3594c5fe66ef474db468dc6d9eadbb5ce",
+      "note": "second transaction in same block; EIP-2929 access warmth resets per transaction",
+      "m0_reference_gas": 126971,
+      "delta_gas_vs_m0": 7733,
+      "overhead_percent_vs_m0": 6.090367091698104,
+      "gate2_assumed_gas": 210000,
+      "delta_vs_gate2_assumption": -75296
+    },
+    {
+      "mode": "M3",
+      "payer": "liquidator",
+      "action": "revert_slippage",
+      "phase": "success_pair",
+      "status": 0,
+      "gas_used": 92864,
+      "block_number": 21,
+      "transaction_hash": "0x751c7b6063aabc925d7313c1141bbfe740b991c9d3ce5720822f9b9b3da58d9a",
+      "note": "",
+      "m0_reference_gas": 92864,
+      "delta_gas_vs_m0": 0,
+      "overhead_percent_vs_m0": 0,
+      "gate2_assumed_gas": 90000,
+      "delta_vs_gate2_assumption": 2864
+    },
+    {
+      "mode": "M3",
+      "payer": "liquidator",
+      "action": "success_writeoff",
+      "phase": "writeoff",
+      "status": 1,
+      "gas_used": 171557,
+      "block_number": 20,
+      "transaction_hash": "0x3664937bcbb90cf980ffb489b1a48eb086817bb7d3a151d22a7b405e236ed6d9",
+      "note": "",
+      "m0_reference_gas": 171546,
+      "delta_gas_vs_m0": 11,
+      "overhead_percent_vs_m0": 0.006412274258799389,
+      "gate2_assumed_gas": 210000,
+      "delta_vs_gate2_assumption": -38443
+    },
+    {
+      "mode": "M1",
+      "payer": "liquidator",
+      "action": "revert_cap_exhausted",
+      "phase": "cap_exhausted",
+      "status": 0,
+      "gas_used": 54168,
+      "block_number": 19,
+      "transaction_hash": "0x082a6a193f6097baae9dcfee35391d6d0b3b11f117fc1808e5fa98c62b76f21e",
+      "note": "",
+      "m0_reference_gas": "N/A",
+      "delta_gas_vs_m0": "N/A",
+      "overhead_percent_vs_m0": "N/A",
+      "gate2_assumed_gas": 90000,
+      "delta_vs_gate2_assumption": -35832
+    }
+  ],
+  "economics": [
+    {
+      "mode": "M0",
+      "action": "success_cold",
+      "gas_used": 161159,
+      "delta_gas_vs_m0": 0,
+      "incremental_usd_at_eth_100_tip_10gwei": {
+        "20": 0,
+        "80": 0,
+        "158": 0,
+        "456": 0
+      }
+    },
+    {
+      "mode": "M0",
+      "action": "success_warm",
+      "gas_used": 126971,
+      "delta_gas_vs_m0": 0,
+      "incremental_usd_at_eth_100_tip_10gwei": {
+        "20": 0,
+        "80": 0,
+        "158": 0,
+        "456": 0
+      }
+    },
+    {
+      "mode": "M0",
+      "action": "revert_slippage",
+      "gas_used": 92864,
+      "delta_gas_vs_m0": 0,
+      "incremental_usd_at_eth_100_tip_10gwei": {
+        "20": 0,
+        "80": 0,
+        "158": 0,
+        "456": 0
+      }
+    },
+    {
+      "mode": "M0",
+      "action": "success_writeoff",
+      "gas_used": 171546,
+      "delta_gas_vs_m0": 0,
+      "incremental_usd_at_eth_100_tip_10gwei": {
+        "20": 0,
+        "80": 0,
+        "158": 0,
+        "456": 0
+      }
+    },
+    {
+      "mode": "M1",
+      "action": "success_cold",
+      "gas_used": 231273,
+      "delta_gas_vs_m0": 70114,
+      "incremental_usd_at_eth_100_tip_10gwei": {
+        "20": 0.210342,
+        "80": 0.631026,
+        "158": 1.1779152,
+        "456": 3.2673124
+      }
+    },
+    {
+      "mode": "M1",
+      "action": "success_warm",
+      "gas_used": 139034,
+      "delta_gas_vs_m0": 12063,
+      "incremental_usd_at_eth_100_tip_10gwei": {
+        "20": 0.036189,
+        "80": 0.108567,
+        "158": 0.2026584,
+        "456": 0.5621358
+      }
+    },
+    {
+      "mode": "M1",
+      "action": "revert_slippage",
+      "gas_used": 111678,
+      "delta_gas_vs_m0": 18814,
+      "incremental_usd_at_eth_100_tip_10gwei": {
+        "20": 0.056442,
+        "80": 0.169326,
+        "158": 0.3160752,
+        "456": 0.8767324
+      }
+    },
+    {
+      "mode": "M1",
+      "action": "success_writeoff",
+      "gas_used": 241660,
+      "delta_gas_vs_m0": 70114,
+      "incremental_usd_at_eth_100_tip_10gwei": {
+        "20": 0.210342,
+        "80": 0.631026,
+        "158": 1.1779152,
+        "456": 3.2673124
+      }
+    },
+    {
+      "mode": "M2",
+      "action": "success_cold",
+      "gas_used": 168048,
+      "delta_gas_vs_m0": 6889,
+      "incremental_usd_at_eth_100_tip_10gwei": {
+        "20": 0.020667,
+        "80": 0.062001,
+        "158": 0.1157352,
+        "456": 0.3210274
+      }
+    },
+    {
+      "mode": "M2",
+      "action": "success_warm",
+      "gas_used": 133860,
+      "delta_gas_vs_m0": 6889,
+      "incremental_usd_at_eth_100_tip_10gwei": {
+        "20": 0.020667,
+        "80": 0.062001,
+        "158": 0.1157352,
+        "456": 0.3210274
+      }
+    },
+    {
+      "mode": "M2",
+      "action": "revert_slippage",
+      "gas_used": 99753,
+      "delta_gas_vs_m0": 6889,
+      "incremental_usd_at_eth_100_tip_10gwei": {
+        "20": 0.020667,
+        "80": 0.062001,
+        "158": 0.1157352,
+        "456": 0.3210274
+      }
+    },
+    {
+      "mode": "M2",
+      "action": "success_writeoff",
+      "gas_used": 178435,
+      "delta_gas_vs_m0": 6889,
+      "incremental_usd_at_eth_100_tip_10gwei": {
+        "20": 0.020667,
+        "80": 0.062001,
+        "158": 0.1157352,
+        "456": 0.3210274
+      }
+    },
+    {
+      "mode": "M3",
+      "action": "success_cold",
+      "gas_used": 185992,
+      "delta_gas_vs_m0": 24833,
+      "incremental_usd_at_eth_100_tip_10gwei": {
+        "20": 0.074499,
+        "80": 0.223497,
+        "158": 0.4171944,
+        "456": 1.1572178
+      }
+    },
+    {
+      "mode": "M3",
+      "action": "success_warm",
+      "gas_used": 134704,
+      "delta_gas_vs_m0": 7733,
+      "incremental_usd_at_eth_100_tip_10gwei": {
+        "20": 0.023199,
+        "80": 0.069597,
+        "158": 0.1299144,
+        "456": 0.3603578
+      }
+    },
+    {
+      "mode": "M3",
+      "action": "revert_slippage",
+      "gas_used": 92864,
+      "delta_gas_vs_m0": 0,
+      "incremental_usd_at_eth_100_tip_10gwei": {
+        "20": 0,
+        "80": 0,
+        "158": 0,
+        "456": 0
+      }
+    },
+    {
+      "mode": "M3",
+      "action": "success_writeoff",
+      "gas_used": 171557,
+      "delta_gas_vs_m0": 11,
+      "incremental_usd_at_eth_100_tip_10gwei": {
+        "20": 0.000033,
+        "80": 0.000099,
+        "158": 0.0001848,
+        "456": 0.0005126
+      }
+    },
+    {
+      "mode": "M1",
+      "action": "revert_cap_exhausted",
+      "gas_used": 54168,
+      "delta_gas_vs_m0": "N/A",
+      "incremental_usd_at_eth_100_tip_10gwei": {
+        "20": "N/A",
+        "80": "N/A",
+        "158": "N/A",
+        "456": "N/A"
+      }
+    }
+  ],
+  "lifecycle_gas_by_mode_phase_payer": {
+    "M0|success_pair|protocol_admin": 4532554,
+    "M0|success_pair|liquidator": 473750,
+    "M0|writeoff|protocol_admin": 4363908,
+    "M0|writeoff|liquidator": 264302,
+    "M1|success_pair|protocol_admin": 4532566,
+    "M1|success_pair|liquidator": 574741,
+    "M1|writeoff|protocol_admin": 4363920,
+    "M1|writeoff|liquidator": 334416,
+    "M2|success_pair|protocol_admin": 4532566,
+    "M2|success_pair|liquidator": 494417,
+    "M2|writeoff|protocol_admin": 4363920,
+    "M2|writeoff|liquidator": 271191,
+    "M3|success_pair|protocol_admin": 4532566,
+    "M3|success_pair|liquidator": 506316,
+    "M3|writeoff|protocol_admin": 4363920,
+    "M3|writeoff|liquidator": 264313,
+    "M1|cap_exhausted|protocol_admin": 4409692,
+    "M1|cap_exhausted|liquidator": 378209
+  },
+  "total_receipts": 188
+}

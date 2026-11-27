@@ -4,3 +4,8 @@ __pycache__/
 *.py[cod]
 *.egg-info/
 data/raw/
+evm/node_modules/
+evm/cache/
+evm/artifacts/
+evm/typechain-types/
+evm/types/

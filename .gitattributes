@@ -1,3 +1,4 @@
 artifacts/gate2/** -text whitespace=cr-at-eol
+artifacts/gate3/** -text whitespace=cr-at-eol
 scripts/benchmark_gate2*_result.json -text whitespace=cr-at-eol
 tests/fixtures/*.json -text whitespace=cr-at-eol
