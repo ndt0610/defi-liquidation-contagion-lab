@@ -32,7 +32,10 @@ p, .stCaption { color: #475569; font-size: .94rem; line-height: 1.55; }
 [data-testid="stTabs"] button[role="tab"] { font-weight: 650; color: #475569; }
 [data-testid="stTabs"] button[aria-selected="true"] { color: #0F766E; border-bottom-color: #0F766E; }
 div.stButton > button, div.stDownloadButton > button { border-radius: 10px; border: 1px solid #CBD5E1; font-weight: 600; }
+div.stButton > button p, div.stDownloadButton > button p { color: inherit !important; }
 div.stButton > button:hover, div.stDownloadButton > button:hover { border-color: #0F766E; color: #0F766E; }
+div.stButton > button[kind="primary"], div.stButton > button[data-testid="stBaseButton-primary"] { background:#0F766E; border-color:#0F766E; color:#FFFFFF; }
+div.stButton > button[kind="primary"]:hover, div.stButton > button[data-testid="stBaseButton-primary"]:hover { background:#0B5E58; border-color:#0B5E58; color:#FFFFFF; }
 .badge { display:inline-block; padding: 6px 11px; border-radius: 999px; font-size: .78rem; font-weight: 800; letter-spacing: .025em; margin: .2rem 0 .65rem; border: 1px solid; }
 .locked { color:#0F766E; background:#ECFDF5; border-color:#99F6E4; }
 .demo { color:#9A3412; background:#FFF7ED; border-color:#FED7AA; }
