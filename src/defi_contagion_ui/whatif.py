@@ -38,6 +38,22 @@ def default_positions() -> pd.DataFrame:
     return pd.DataFrame(out)
 
 
+def positions_with_initial_hf(table: pd.DataFrame) -> pd.DataFrame:
+    """Display-only HF at the initial study prices, recalculated from editable balances."""
+    shown = table.copy()
+    prices = {"ETH": 100.0, "WBTC": 200.0}
+    thresholds = {"A": .825, "B": .75}
+    values = []
+    for row in shown.to_dict(orient="records"):
+        try:
+            value = thresholds[str(row["Giao thức"])] * prices[str(row["Tài sản"])] * float(row["Thế chấp (đơn vị)"]) / float(row["Nợ (USD nghiên cứu)"])
+            values.append(round(value, 3) if math.isfinite(value) else None)
+        except (KeyError, TypeError, ValueError, ZeroDivisionError):
+            values.append(None)
+    shown["HF ban đầu"] = values
+    return shown
+
+
 def _canonical(value):
     if isinstance(value, pd.DataFrame):
         records = value.to_dict(orient="records")
@@ -122,7 +138,9 @@ def mini_transaction(bonus: float, lam: float, base_fee: float) -> dict[str, flo
     profit = quote - repay - gas - .01
     break_even = (quote - repay - .01) / (210_000 * 1e-7) - 10
     # Reference B position under a one-step lagged spot; no claim about executed-path HF.
-    b_hf = .75 * ((1 - lam) * 100 + lam * spot(post)) / 76.0
+    b_hf_before = .75 * 100 / 74.8
+    b_hf = .75 * ((1 - lam) * 100 + lam * spot(post)) / 74.8
     return {"seized": seized, "quote": quote, "gas": gas, "profit": profit,
             "break_even_base_fee": break_even,
-            "post_spot": spot(post), "b_hf_reference": b_hf}
+            "post_spot": spot(post), "b_hf_before": b_hf_before, "b_hf_reference": b_hf,
+            "repay": repay}

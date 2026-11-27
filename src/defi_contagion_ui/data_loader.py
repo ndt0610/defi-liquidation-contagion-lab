@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import hashlib
 from functools import lru_cache
 from pathlib import Path
 
@@ -69,5 +70,37 @@ def reference_health(scenario_id: str, protocol: str, mode: str = "M0") -> pd.Da
             hf = sum(q * prices[asset] * state.protocols[protocol].liquidation_threshold[asset]
                      for asset, q in position.collateral.items()) / position.debt
             records.append({"Block": int(row.block_index), "Vị thế": position.id,
+                            "Tài sản": "WBTC" if "WBTC_PROXY" in position.collateral else "ETH",
                             "HF tham chiếu": hf})
     return pd.DataFrame(records)
+
+
+@lru_cache(maxsize=1)
+def verify_snapshot() -> tuple[int, int, list[str]]:
+    """Offline SHA check for frozen inputs/artifacts and Gate 4 documents."""
+    gate2 = json.loads((A2 / "gate2_manifest.json").read_text(encoding="utf-8"))
+    gate3 = json.loads((A3 / "gate3_manifest.json").read_text(encoding="utf-8"))
+    expected = {
+        "docs/MATH_SPEC.md": gate2["math_spec_sha256"],
+        "docs/EXPERIMENT_PROTOCOL.md": gate2["experiment_protocol_sha256"],
+        "data/manifest.json": gate2["data_manifest_sha256"],
+        "artifacts/gate2/gate2_manifest.json": gate3["locked_gate1_gate2_sha256"]["artifacts/gate2/gate2_manifest.json"],
+        "REPORT.md": "CFBBA1541B4ECB6F32297DC65BC219F0C67C5537E92C9C1B24BA6D6D4E091B8C",
+        "docs/CLAIMS_EVIDENCE_LIMITS.md": "A03E300D4E87932F6A87C00975DD1874338F5D3E50362B47652516ED04C9A2EC",
+        "docs/TRUST_MODEL.md": "7C3E606205BCC5D309CEAF4EBD50D7BFFC7CB10A0F28AFE028105FE0E598485A",
+        "DATA_CARD.md": "1C58C93DE1D51177EEDD8E2B2F99C0551BE7B73AC26DA69BE13A0024C0BBCF8D",
+    }
+    expected.update({f"artifacts/gate2/{name}": digest for name, digest in gate2["artifact_files"].items()})
+    expected.update({f"artifacts/gate3/{name}": digest for name, digest in gate3["artifacts"].items()})
+    raw = json.loads((ROOT / "data/manifest.json").read_text(encoding="utf-8"))
+    for entry in raw["entries"]:
+        if (ROOT / entry["file"]).exists():
+            expected[entry["file"]] = entry["sha256"]
+    errors = []
+    for name, digest in expected.items():
+        content = (ROOT / name).read_bytes()
+        if name in {"REPORT.md", "docs/CLAIMS_EVIDENCE_LIMITS.md", "docs/TRUST_MODEL.md", "DATA_CARD.md"}:
+            content = content.replace(b"\r\n", b"\n")
+        if hashlib.sha256(content).hexdigest().upper() != digest.upper():
+            errors.append(name)
+    return len(expected) - len(errors), len(expected), errors

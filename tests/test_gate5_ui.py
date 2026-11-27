@@ -11,9 +11,9 @@ import pytest
 from streamlit.testing.v1 import AppTest
 
 from defi_contagion_ui import charts
-from defi_contagion_ui.data_loader import claims_table, csv_table, document, json_data, reference_health
+from defi_contagion_ui.data_loader import claims_table, csv_table, document, json_data, reference_health, verify_snapshot
 from defi_contagion_ui.markdown_sanitizer import sanitize_markdown
-from defi_contagion_ui.whatif import PRESETS, canonical_signature, default_positions, is_stale, run_demo
+from defi_contagion_ui.whatif import PRESETS, canonical_signature, default_positions, is_stale, positions_with_initial_hf, run_demo
 
 ROOT = Path(__file__).resolve().parents[1]
 BANNED = (
@@ -23,8 +23,11 @@ BANNED = (
 )
 
 
-def test_dark_theme_text_contrast() -> None:
+def test_light_theme_text_contrast() -> None:
     theme = tomllib.loads((ROOT / ".streamlit/config.toml").read_text(encoding="utf-8"))["theme"]
+    assert theme["base"] == "light"
+    assert theme["backgroundColor"] == "#F8FAFC"
+    assert theme["secondaryBackgroundColor"] == "#FFFFFF"
 
     def lightness(color: str) -> float:
         values = [int(color[i:i + 2], 16) / 255 for i in (1, 3, 5)]
@@ -68,12 +71,16 @@ def _figures():
         charts.eligibility_map(trace[(trace.scenario_id == "H1_00") & (trace.mechanism == "M0") & (trace.path == "treatment")]),
         charts.dev_pareto(dev),
         charts.heldout_endpoints(holm, "net_bad_debt_ratio"),
+        charts.heldout_tradeoff(holm),
         charts.family_debt(family, "H2"),
         charts.family_flows(family, "H2"),
         charts.sensitivity(sens, "order_flow"),
         charts.historical(hist, "2024-08", "M0"),
+        charts.historical_fee(hist, "2024-08", "M0"),
         charts.gas_receipts(gas, summary),
         charts.gas_payers(summary),
+        charts.gas_payer(summary, "protocol_admin"),
+        charts.gas_payer(summary, "liquidator"),
         charts.demo_prices(small_trace),
         charts.demo_debt(small_trace),
     ]
@@ -81,7 +88,7 @@ def _figures():
 
 def test_all_plotly_charts_follow_legend_and_label_contract() -> None:
     figures = _figures()
-    assert len(figures) == 13
+    assert len(figures) == 17
     for fig in figures:
         layout = fig.layout
         assert layout.legend.orientation == "h"
@@ -92,8 +99,18 @@ def test_all_plotly_charts_follow_legend_and_label_contract() -> None:
                             *(str(t.name) + " " + str(t.hovertemplate) for t in fig.data)])
         assert not any(term in visible for term in BANNED), visible
     pareto = charts.dev_pareto(csv_table("dev_summary_pareto.csv"))
-    assert all("text" not in (trace.mode or "") for trace in pareto.data)
+    assert all(trace.type == "bar" and trace.orientation == "h" for trace in pareto.data)
+    assert sum(len(trace.x) for trace in pareto.data) == 11
     assert all(trace.hovertemplate for trace in pareto.data)
+    tradeoff = charts.heldout_tradeoff(csv_table("heldout_holm_stats.csv"))
+    assert len(tradeoff._grid_ref) == 2 and all(len(row) == 2 for row in tradeoff._grid_ref)
+    assert len(tradeoff.data) == 12
+    assert {trace.marker.color for trace in tradeoff.data} == {"#DC2626", "#059669"}
+    summary = json_data("gas_benchmark_summary.json")
+    admin = charts.gas_payer(summary, "protocol_admin")
+    liquidator = charts.gas_payer(summary, "liquidator")
+    assert admin.layout.yaxis.range[1] > liquidator.layout.yaxis.range[1] * 5
+    assert [int(v) for v in admin.data[0].y] == [summary["lifecycle_gas_by_mode_phase_payer"][f"{m}|success_pair|protocol_admin"] for m in ("M0", "M1", "M2", "M3")]
 
 
 def test_markdown_is_safe_and_claims_are_searchable() -> None:
@@ -104,6 +121,18 @@ def test_markdown_is_safe_and_claims_are_searchable() -> None:
             assert target.startswith("https://"), (name, target)
         assert not any(term in cleaned for term in BANNED), name
     assert sanitize_markdown("[Nguồn](file:///C:/secret.csv) [Web](https://example.org/x)") == "Nguồn [Web](https://example.org/x)"
+
+
+def test_locked_snapshot_status_and_initial_hf_recalculate() -> None:
+    passed, total, errors = verify_snapshot()
+    assert passed == total and total >= 27 and not errors
+    table = default_positions()
+    first = positions_with_initial_hf(table)
+    assert "HF ban đầu" in first.columns and first["HF ban đầu"].notna().all()
+    edited = table.copy()
+    edited.loc[0, "Nợ (USD nghiên cứu)"] *= 2
+    second = positions_with_initial_hf(edited)
+    assert second.loc[0, "HF ban đầu"] < first.loc[0, "HF ban đầu"]
 
 
 def test_signature_and_stale_state_machine() -> None:
@@ -140,12 +169,20 @@ def test_app_renders_five_preloaded_tabs_and_stale_transition() -> None:
     assert len(app.tabs) == 5 and all(len(list(tab.children)) > 2 for tab in app.tabs)
     assert len(app.get("plotly_chart")) >= 12
     text = " ".join(str(x.value) for x in app.markdown if x.value)
+    assert r"\n" not in text
+    assert "Thanh lý trong DeFi: Khi cơ chế bảo vệ lại kích hoạt lây nhiễm" in text
+    assert "M0: 0.000013" in text
+    assert text.count("Bằng chứng định lượng:") >= 16
     assert "BẰNG CHỨNG NGHIÊN CỨU ĐÃ KHÓA" in text
     assert "DEMO CỤC BỘ" in text
     assert "CHƯA TRIỂN KHAI MAINNET" in text
     assert not any(term in text for term in BANNED)
     for table in app.dataframe:
         assert not any(term in " ".join(map(str, table.value.columns)) for term in BANNED)
+    holm_tables = [table.value for table in app.dataframe if "Thước đo" in table.value.columns and "p Holm" in table.value.columns]
+    assert len(holm_tables) == 1 and len(holm_tables[0]) == 12
+    assert "HF ban đầu" in app.get("data_editor")[0].value.columns
+    assert any("hash khớp offline" in str(x.value) for x in app.success)
     assert not app.button(key="ui_compare").disabled
     assert all(not x.proto.disabled for x in app._tree if x.type == "download_button")
 
