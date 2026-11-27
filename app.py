@@ -16,7 +16,7 @@ from defi_contagion_ui.whatif import (PRESETS, canonical_signature, default_posi
                                      mini_transaction, positions_with_initial_hf, run_demo)
 
 st.set_page_config(page_title="Lan truyền thanh lý DeFi · Phòng nghiên cứu", page_icon="◈", layout="wide",
-                   initial_sidebar_state="expanded")
+                   initial_sidebar_state="auto")
 
 st.markdown("""
 <style>
@@ -72,8 +72,61 @@ div.stButton > button[kind="primary"]:hover, div.stButton > button[data-testid="
 code, .stMarkdown code { background:#F1F5F9 !important; color:#1E293B !important; border-radius:4px; padding:1px 4px; }
 .sidebar-list { margin:0; padding-left:1.1rem; color:#334155; line-height:1.7; font-size:.91rem; }
 .sidebar-list b { color:#0F172A; }
+.stApp, [data-testid="stAppViewContainer"] { background:#F2F6F5; }
+[data-testid="stSidebar"] { background:#FDFEFE; }
+.side-brand { display:flex; align-items:center; gap:11px; padding:11px 0 17px; border-bottom:1px solid #DDE7E6; margin-bottom:21px; }
+.side-brand .brand-symbol { display:grid; place-items:center; width:39px; height:39px; border-radius:11px; background:#123344; color:#73E5CF; font-size:1.55rem; box-shadow:0 5px 15px rgba(12,42,55,.2); }
+.side-brand b { display:block; color:#102C3C; font-size:.9rem; letter-spacing:.09em; }
+.side-brand small { display:block; color:#607581; font-size:.62rem; font-weight:700; letter-spacing:.115em; margin-top:3px; }
+.block-container { max-width:1800px; padding-top:1rem; }
+.hero { display:grid; grid-template-columns:minmax(0,1.25fr) minmax(340px,.75fr); gap:34px; align-items:stretch; overflow:hidden; min-height:336px; padding:32px 36px; border:1px solid #18394C; border-radius:20px; background:radial-gradient(circle at 72% 4%,#24495C 0%,#102C3E 42%,#0B2131 100%); box-shadow:0 18px 38px rgba(15,42,57,.17); position:relative; }
+.hero:before { content:""; position:absolute; width:340px; height:340px; border:1px solid rgba(109,225,207,.11); border-radius:50%; right:28%; top:-234px; box-shadow:0 0 0 58px rgba(109,225,207,.025),0 0 0 116px rgba(109,225,207,.018); pointer-events:none; }
+.hero-copy { position:relative; z-index:1; display:flex; flex-direction:column; align-items:flex-start; }
+.hero-topline { display:flex; align-items:center; gap:9px; color:#8CDBCF; font-size:.7rem; letter-spacing:.15em; font-weight:800; }
+.hero-divider { color:#5A7D88; margin:0 4px; }
+.live-dot { width:7px; height:7px; background:#56E3C6; border-radius:50%; box-shadow:0 0 0 5px rgba(86,227,198,.14); }
+.hero h1 { color:#F7FBFC; max-width:780px; font-size:clamp(2.15rem,3.2vw,3.35rem); font-weight:850; letter-spacing:-.055em; line-height:1.08; margin:24px 0 18px; }
+.hero h1 em { color:#71DDCD; font-style:normal; }
+.hero p { color:#D1E0E4; font-size:1rem; line-height:1.58; max-width:73ch; margin:0 0 11px; }
+.hero .hero-question { color:#FFFFFF; font-weight:700; font-size:.95rem; margin-bottom:18px; }
+.hero-tags { display:flex; flex-wrap:wrap; gap:8px; margin-top:auto; }
+.hero-tags span { color:#B7DAD6; background:rgba(158,225,213,.09); border:1px solid rgba(158,225,213,.22); padding:6px 9px; border-radius:5px; font-size:.67rem; font-weight:800; letter-spacing:.09em; }
+.hero-visual { align-self:center; min-width:0; padding:19px 19px 13px; border:1px solid rgba(162,223,220,.2); border-radius:15px; background:linear-gradient(145deg,rgba(23,55,73,.9),rgba(7,27,40,.75)); box-shadow:inset 0 1px rgba(255,255,255,.08),0 12px 28px rgba(0,0,0,.18); position:relative; z-index:1; }
+.visual-head,.visual-foot { display:flex; align-items:center; justify-content:space-between; color:#8FD4CB; font-size:.66rem; font-weight:800; letter-spacing:.12em; }
+.visual-head span:last-child { color:#809FAB; }
+.hero-visual svg { display:block; width:100%; height:auto; margin:8px 0 0; }
+.visual-foot { gap:5px; color:#C0D9D9; font-size:.59rem; letter-spacing:.03em; border-top:1px solid #335062; padding-top:11px; }
+.visual-foot i { display:inline-block; width:7px; height:7px; border-radius:50%; background:#63DCC7; margin-right:4px; }
+.visual-foot span:nth-child(even) { color:#62D0BD; font-size:1rem; }
+.hero-visual small { display:block; color:#85A6AF; font-size:.57rem; letter-spacing:.07em; margin-top:11px; }
+[data-testid="stTabs"] [role="tablist"] { gap:4px; padding:5px; background:#E6EEEC; border:1px solid #DCE8E5; border-radius:12px; width:fit-content; max-width:100%; overflow-x:auto; margin:4px 0 20px; }
+[data-testid="stTabs"] [role="tab"] { color:#47616B; border-radius:8px; padding:8px 15px; font-size:.84rem; transition:background .18s ease,color .18s ease; }
+[data-testid="stTabs"] [role="tab"] p { color:inherit !important; margin:0; font-weight:700; }
+[data-testid="stTabs"] [role="tab"]:hover { background:#D7E7E4; color:#103445; }
+[data-testid="stTabs"] [role="tab"][aria-selected="true"] { background:#103445; color:#FFFFFF; box-shadow:0 3px 9px rgba(16,52,69,.2); }
+[data-testid="stTabs"] .react-aria-SelectionIndicator { display:none; }
+.section-kicker { color:#088A7D; font-size:.7rem; font-weight:850; letter-spacing:.15em; margin:4px 0 8px; }
+.mechanism { min-height:150px; border:1px solid #DCE8E5; border-top:4px solid var(--accent); border-left:1px solid #DCE8E5; border-radius:13px; box-shadow:0 6px 18px rgba(17,62,72,.055); transition:transform .18s ease,box-shadow .18s ease; }
+.mechanism:hover { transform:translateY(-3px); box-shadow:0 13px 25px rgba(17,62,72,.11); }
+.mechanism-top { display:flex; justify-content:space-between; align-items:center; margin-bottom:16px; }
+.mechanism-top b { font-size:1.45rem; letter-spacing:-.06em; color:var(--accent); line-height:1; }
+.mechanism-top span { color:var(--accent); font-size:1.1rem; }
+.mechanism strong { font-size:1rem; }
+.mechanism > span { min-height:40px; }
+.conclusion { border:1px solid #AADFD6; border-left:5px solid #0D9488; background:linear-gradient(90deg,#E7F6F1,#F5FBF8); padding:16px 19px; box-shadow:0 5px 14px rgba(13,148,136,.06); }
+.kpi-card { min-height:179px; border:1px solid #DCE8E5; border-radius:13px; box-shadow:0 6px 18px rgba(17,62,72,.055); position:relative; padding:17px 18px; }
+.kpi-card:before { content:""; position:absolute; height:3px; left:18px; right:18px; top:0; border-radius:0 0 3px 3px; background:#14B8A6; }
+.kpi-card .label { color:#59717B; text-transform:uppercase; font-size:.73rem; letter-spacing:.07em; }
+.kpi-card .number { color:#103445; font-size:clamp(1.55rem,2vw,2.2rem); font-variant-numeric:tabular-nums; margin:11px 0; }
+.kpi-card .note { color:#415A65; }
+[data-testid="stPlotlyChart"] { border:1px solid #DCE8E5; border-radius:13px; overflow:hidden; box-shadow:0 5px 16px rgba(17,62,72,.045); background:#FFFFFF; }
+div.stButton > button,div.stDownloadButton > button { transition:transform .16s ease,box-shadow .16s ease,background .16s ease; }
+div.stButton > button:hover,div.stDownloadButton > button:hover { transform:translateY(-1px); box-shadow:0 5px 12px rgba(16,52,69,.11); }
+div.stButton > button:focus-visible,div.stDownloadButton > button:focus-visible { outline:3px solid #5FD6C6; outline-offset:2px; }
+@media (prefers-reduced-motion: reduce) { .mechanism,div.stButton > button,div.stDownloadButton > button,[data-testid="stTabs"] [role="tab"] { transition:none; } }
+@media (max-width: 1120px) { .hero { grid-template-columns:1fr; } .hero-visual { width:100%; max-width:580px; } }
 @media (max-width: 1050px) { .flow { grid-template-columns:repeat(2,minmax(0,1fr)); } .flow-step:nth-child(2)::after { display:none; } }
-@media (max-width: 760px) { .block-container { padding:1rem; } .hero { padding:17px; } .flow { grid-template-columns:1fr; } .flow-step::after { display:none; } .kpi-card { min-height:unset; } }
+@media (max-width: 760px) { .block-container { padding:1rem; } .hero { padding:21px; grid-template-columns:1fr; gap:18px; } .hero h1 { font-size:2rem; } .hero-visual { padding:12px; } .flow { grid-template-columns:1fr; } .flow-step::after { display:none; } .kpi-card { min-height:unset; } [data-testid="stTabs"] [role="tablist"] { width:100%; } }
 </style>
 """, unsafe_allow_html=True)
 
@@ -114,7 +167,7 @@ gas_summary = json_data("gas_benchmark_summary.json")
 runtime = json_data("runtime_log.json")
 
 with st.sidebar:
-    st.markdown("### ◈ Phòng nghiên cứu")
+    st.markdown('''<div class="side-brand"><span class="brand-symbol">◈</span><span><b>CONTAGION / LAB</b><small>DEFI RESEARCH TERMINAL · 05</small></span></div>''', unsafe_allow_html=True)
     badge("NGUYÊN MẪU HỌC THUẬT CỤC BỘ — CHƯA TRIỂN KHAI MAINNET", "evm")
     st.caption("Mô hình hai giao thức giả lập. Mọi kết quả thử trong tab 03 chỉ tồn tại trong phiên.")
     st.markdown("**Bốn quy tắc thanh lý**")
@@ -132,10 +185,29 @@ with st.sidebar:
         st.success(f"Snapshot Gate 1–4: {passed}/{total} hash khớp offline")
     st.caption("Đọc từ tệp cục bộ, không gọi API sống.")
 
-st.markdown("""<div class="hero"><div class="eyebrow">Bài toán trong 15 giây · Nghiên cứu mô hình</div>
-<h1>Thanh lý trong DeFi: Khi cơ chế bảo vệ lại kích hoạt lây nhiễm</h1>
-<p>Khi giá ETH/WBTC giảm sâu, người thanh lý bán tài sản thế chấp qua bể AMM để trả nợ. Lệnh bán có thể kéo giá bể xuống thêm, truyền qua oracle và khiến khoản vay ở giao thức khác mất an toàn.</p>
-<p>Nghiên cứu so sánh ba quy tắc thay thế M1–M3 với M0 để xem liệu giảm lây nhiễm có phải đánh đổi bằng nợ xấu ròng lớn hơn.</p></div>""", unsafe_allow_html=True)
+st.markdown("""<section class="hero" aria-label="Tổng quan nghiên cứu">
+  <div class="hero-copy">
+    <div class="hero-topline"><span class="live-dot"></span> RESEARCH TERMINAL <span class="hero-divider">/</span> BÀI TOÁN TRONG 15 GIÂY</div>
+    <h1>Thanh lý trong DeFi: Khi cơ chế bảo vệ lại kích hoạt lây nhiễm</h1>
+    <p>Khi giá ETH/WBTC giảm sâu, người thanh lý bán tài sản thế chấp qua bể AMM để trả nợ. Lệnh bán có thể kéo giá bể xuống thêm, truyền qua oracle và khiến khoản vay ở giao thức khác mất an toàn.</p>
+    <p class="hero-question">M1–M3 giảm lây nhiễm được bao nhiêu, và phải trả giá bằng bao nhiêu nợ xấu so với M0?</p>
+    <div class="hero-tags"><span>04 CƠ CHẾ</span><span>02 GIAO THỨC</span><span>33/33 HASH KHỚP</span></div>
+  </div>
+  <div class="hero-visual" role="img" aria-label="Sơ đồ minh họa: cú sốc tại giao thức A truyền qua bể AMM và oracle sang giao thức B. Đây không phải dữ liệu giá thị trường.">
+    <div class="visual-head"><span>RISK PROPAGATION</span><span>01 / 03</span></div>
+    <svg viewBox="0 0 460 235" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <defs><linearGradient id="shock" x1="0" y1="0" x2="1" y2="0"><stop stop-color="#4DE0CA"/><stop offset=".64" stop-color="#F9BC70"/><stop offset="1" stop-color="#FF7779"/></linearGradient></defs>
+      <g stroke="#31465A" stroke-width="1" opacity=".65"><path d="M0 43H460M0 93H460M0 143H460M0 193H460"/><path d="M45 0V235M137 0V235M229 0V235M321 0V235M413 0V235"/></g>
+      <path d="M25 69 L87 66 L120 75 L157 74 L197 91 L229 110 L269 118 L307 151 L343 146 L379 173 L432 189" fill="none" stroke="url(#shock)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M25 69 L87 66 L120 75 L157 74 L197 91 L229 110 L269 118 L307 151 L343 146 L379 173 L432 189 L432 223 L25 223Z" fill="#37CBB7" opacity=".055"/>
+      <circle cx="87" cy="66" r="6" fill="#4DE0CA"/><circle cx="229" cy="110" r="6" fill="#F9BC70"/><circle cx="379" cy="173" r="7" fill="#FF7779"/>
+      <path d="M87 79V208M229 123V208M379 186V208" stroke="#91A9B5" stroke-dasharray="4 5" opacity=".65"/>
+      <g font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700"><text x="60" y="228" fill="#9AD7CF">A · HF &lt; 1</text><text x="196" y="228" fill="#F9BC70">AMM / ORACLE</text><text x="355" y="228" fill="#FF9394">B · RỦI RO</text></g>
+    </svg>
+    <div class="visual-foot"><span><i></i> CÚ SỐC GIÁ</span><span>→</span><span>THANH LÝ</span><span>→</span><span>LAN TRUYỀN</span></div>
+    <small>SƠ ĐỒ CƠ CHẾ · KHÔNG PHẢI GIÁ THỊ TRƯỜNG</small>
+  </div>
+</section>""", unsafe_allow_html=True)
 
 tab1, tab2, tab3, tab4, tab5 = st.tabs([
     "01 · Cơ chế 30 giây", "02 · Kết quả đã khóa", "03 · Phòng phản thực", "04 · Gas EVM local", "05 · Hồ sơ bằng chứng"
@@ -143,6 +215,7 @@ tab1, tab2, tab3, tab4, tab5 = st.tabs([
 
 with tab1:
     badge("BẰNG CHỨNG NGHIÊN CỨU ĐÃ KHÓA (GATE 1–3)")
+    st.markdown('<div class="section-kicker">01 / POLICY ENGINE</div>', unsafe_allow_html=True)
     st.subheader("Bốn cách ứng xử khi một khoản vay mất an toàn")
     mechanism_cards = [
         ("M0 · Chuẩn", "Thưởng thanh lý cố định 5% ở A, 8% ở B.", "#475569"),
@@ -151,7 +224,8 @@ with tab1:
         ("M3 · Trích quỹ dự phòng", "Trích 40% thặng dư trước gas vào quỹ bù lỗ riêng từng giao thức.", "#4F46E5"),
     ]
     for column, (title, description, color) in zip(st.columns(4), mechanism_cards, strict=True):
-        column.markdown(f'<div class="mechanism" style="--accent:{color}"><strong>{title}</strong><span>{description}</span></div>', unsafe_allow_html=True)
+        code, name = title.split(" · ", 1)
+        column.markdown(f'<div class="mechanism" style="--accent:{color}"><div class="mechanism-top"><b>{code}</b><span>↗</span></div><strong>{name}</strong><span>{description}</span></div>', unsafe_allow_html=True)
     h2m1 = family[(family.family == "H2") & (family.mechanism == "M1")].iloc[0]
     h2m0 = family[(family.family == "H2") & (family.mechanism == "M0")].iloc[0]
     m1cold = next(x for x in gas_summary["comparable_receipts"] if x["mode"] == "M1" and x["action"] == "success_cold")
